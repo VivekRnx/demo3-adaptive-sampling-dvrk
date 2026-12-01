@@ -131,3 +131,17 @@ dmypy.json
 
 # Pyre type checker
 .pyre/
+
+# --- local / generated ---
+checkpoints/
+videos/
+outputs/
+logs/
+wandb/
+*.pt
+*.pkl
+*.mp4
+__pycache__/
+*.pyc
+working-env.yaml
+working-pip.txt

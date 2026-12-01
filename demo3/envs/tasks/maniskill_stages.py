@@ -425,170 +425,170 @@ class PokeCube_DEMO3(DEMO3_BaseEnv, PokeCubeEnv):
         }
 
 
-############################################
-# Humanoid Place Apple
-############################################
+# ############################################
+# # Humanoid Place Apple
+# ############################################
 
-from mani_skill.envs.tasks.humanoid import UnitreeG1PlaceAppleInBowlEnv
-
-
-@register_env("HumanoidPlaceApple_DEMO3", max_episode_steps=100)
-class HumanoidPlaceApple_DEMO3(DEMO3_BaseEnv, UnitreeG1PlaceAppleInBowlEnv):
-    def __init__(self, *args, **kwargs):
-        self.n_stages = 3
-        super().__init__(*args, **kwargs)
-
-    def evaluate(self):
-        is_obj_placed_xy = (
-            torch.linalg.norm(
-                self.bowl.pose.p[:, :-1] - self.apple.pose.p[:, :-1], axis=1
-            )
-            <= 0.1
-        )
-        is_obj_placed = (
-            torch.linalg.norm(self.bowl.pose.p - self.apple.pose.p, axis=1) <= 0.05
-        )
-        hand_outside_bowl = (
-            self.agent.right_tcp.pose.p[:, 2] > self.bowl.pose.p[:, 2] + 0.125
-        )
-        is_grasped = self.agent.right_hand_is_grasping(self.apple, max_angle=110)
-        return {
-            "success": is_obj_placed & hand_outside_bowl,
-            "hand_outside_bowl": hand_outside_bowl,
-            "is_obj_placed": is_obj_placed,
-            "is_obj_placed_xy": is_obj_placed_xy,
-            "is_grasped": is_grasped,
-        }
-
-    def compute_stage_indicator(self):
-        eval_info = self.evaluate()
-        return {
-            "stage_1": (
-                torch.logical_or(eval_info["is_grasped"], eval_info["is_obj_placed_xy"])
-            ).float(),  # allow releasing the cube when stacked
-            "stage_2": eval_info["is_obj_placed_xy"].float(),
-        }
-
-    @property
-    def _default_sensor_configs(self):
-        return CameraConfig(
-            "base_camera",
-            sapien.Pose(
-                [0.279123, 0.303438, 1.34794], [0.252428, 0.396735, 0.114442, -0.875091]
-            ),
-            128,
-            128,
-            np.pi / 2,
-            0.01,
-            100,
-        )
+# from mani_skill.envs.tasks.humanoid import UnitreeG1PlaceAppleInBowlEnv
 
 
-############################################
-# Humanoid Transport Box
-############################################
+# @register_env("HumanoidPlaceApple_DEMO3", max_episode_steps=100)
+# class HumanoidPlaceApple_DEMO3(DEMO3_BaseEnv, UnitreeG1PlaceAppleInBowlEnv):
+#     def __init__(self, *args, **kwargs):
+#         self.n_stages = 3
+#         super().__init__(*args, **kwargs)
 
-from mani_skill.envs.tasks.humanoid import TransportBoxEnv
+#     def evaluate(self):
+#         is_obj_placed_xy = (
+#             torch.linalg.norm(
+#                 self.bowl.pose.p[:, :-1] - self.apple.pose.p[:, :-1], axis=1
+#             )
+#             <= 0.1
+#         )
+#         is_obj_placed = (
+#             torch.linalg.norm(self.bowl.pose.p - self.apple.pose.p, axis=1) <= 0.05
+#         )
+#         hand_outside_bowl = (
+#             self.agent.right_tcp.pose.p[:, 2] > self.bowl.pose.p[:, 2] + 0.125
+#         )
+#         is_grasped = self.agent.right_hand_is_grasping(self.apple, max_angle=110)
+#         return {
+#             "success": is_obj_placed & hand_outside_bowl,
+#             "hand_outside_bowl": hand_outside_bowl,
+#             "is_obj_placed": is_obj_placed,
+#             "is_obj_placed_xy": is_obj_placed_xy,
+#             "is_grasped": is_grasped,
+#         }
+
+#     def compute_stage_indicator(self):
+#         eval_info = self.evaluate()
+#         return {
+#             "stage_1": (
+#                 torch.logical_or(eval_info["is_grasped"], eval_info["is_obj_placed_xy"])
+#             ).float(),  # allow releasing the cube when stacked
+#             "stage_2": eval_info["is_obj_placed_xy"].float(),
+#         }
+
+#     @property
+#     def _default_sensor_configs(self):
+#         return CameraConfig(
+#             "base_camera",
+#             sapien.Pose(
+#                 [0.279123, 0.303438, 1.34794], [0.252428, 0.396735, 0.114442, -0.875091]
+#             ),
+#             128,
+#             128,
+#             np.pi / 2,
+#             0.01,
+#             100,
+#         )
 
 
-@register_env("HumanoidTransportBox_DEMO3", max_episode_steps=100)
-class TransportBox_DEMO3(DEMO3_BaseEnv, TransportBoxEnv):
-    def __init__(self, *args, **kwargs):
-        self.n_stages = 3
-        super().__init__(*args, **kwargs)
+# ############################################
+# # Humanoid Transport Box
+# ############################################
 
-    def evaluate(self):
-        # left_hand_grasped_box = self.agent.left_hand_is_grasping(self.box, max_angle=110)
-        # right_hand_grasped_box = self.agent.right_hand_is_grasping(self.box, max_angle=110)
-        l_contact_forces = (
-            (
-                self.scene.get_pairwise_contact_forces(
-                    self.agent.robot.links_map["left_five_link"], self.box
-                )
-                + self.scene.get_pairwise_contact_forces(
-                    self.agent.robot.links_map["left_three_link"], self.box
-                )
-                + self.scene.get_pairwise_contact_forces(
-                    self.agent.robot.links_map["left_palm_link"], self.box
-                )
-            )
-            .abs()
-            .sum(dim=1)
-        )
-        r_contact_forces = (
-            (
-                self.scene.get_pairwise_contact_forces(
-                    self.agent.robot.links_map["right_five_link"], self.box
-                )
-                + self.scene.get_pairwise_contact_forces(
-                    self.agent.robot.links_map["right_three_link"], self.box
-                )
-                + self.scene.get_pairwise_contact_forces(
-                    self.agent.robot.links_map["right_palm_link"], self.box
-                )
-            )
-            .abs()
-            .sum(dim=1)
-        )
-        left_hand_hit_box = l_contact_forces > 10
-        right_hand_hit_box = r_contact_forces > 10
-        # is grasping the box if both hands contact the box and the tcp of the hands are below the grasp points on the box.
-        box_grasped = (
-            left_hand_hit_box
-            & right_hand_hit_box
-            & (
-                self.agent.right_tcp.pose.p[:, 2]
-                < self.box_right_grasp_point.p[:, 2] + 0.04
-            )
-            & (
-                self.agent.left_tcp.pose.p[:, 2]
-                < self.box_left_grasp_point.p[:, 2] + 0.04
-            )
-        )
+# from mani_skill.envs.tasks.humanoid import TransportBoxEnv
 
-        # simply requires box to be resting somewhere on the correct table
-        box_at_correct_table_z = (0.751 > self.box.pose.p[:, 2]) & (
-            self.box.pose.p[:, 2] > 0.750
-        )
-        box_at_correct_table_xy = (
-            (0.78 > self.box.pose.p[:, 0])
-            & (self.box.pose.p[:, 0] > -0.78)
-            & (1.0 > self.box.pose.p[:, 1])
-            & (self.box.pose.p[:, 1] > 0.0)
-        )
-        # box_at_correct_table = torch.linalg.norm(self.box.pose.p - torch.tensor([0, 0.66, 0.731], device=self.device), dim=1) < 0.05
-        box_at_correct_table = box_at_correct_table_z & box_at_correct_table_xy
 
-        facing_table_with_box = (-1.7 < self.agent.robot.qpos[:, 0]) & (
-            self.agent.robot.qpos[:, 0] < -1.4
-        )  # in this range the robot is probably facing the box on the left table.
-        return {
-            "success": ~box_grasped & box_at_correct_table,
-            "left_hand_hit_box": l_contact_forces > 0,
-            "right_hand_hit_box": r_contact_forces > 0,
-            "box_grasped": box_grasped,
-            "box_at_correct_table_xy": box_at_correct_table_xy,
-            "facing_table_with_box": facing_table_with_box,
-        }
+# @register_env("HumanoidTransportBox_DEMO3", max_episode_steps=100)
+# class TransportBox_DEMO3(DEMO3_BaseEnv, TransportBoxEnv):
+#     def __init__(self, *args, **kwargs):
+#         self.n_stages = 3
+#         super().__init__(*args, **kwargs)
 
-    def compute_stage_indicator(self):
-        eval_info = self.evaluate()
-        return {
-            "stage_1": (
-                torch.logical_or(
-                    eval_info["box_grasped"], eval_info["box_at_correct_table_xy"]
-                )
-            ).float(),  # allow releasing the cube when stacked
-            "stage_2": (
-                torch.logical_or(
-                    eval_info["box_at_correct_table_xy"], eval_info["success"]
-                )
-            ).float(),
-        }
+#     def evaluate(self):
+#         # left_hand_grasped_box = self.agent.left_hand_is_grasping(self.box, max_angle=110)
+#         # right_hand_grasped_box = self.agent.right_hand_is_grasping(self.box, max_angle=110)
+#         l_contact_forces = (
+#             (
+#                 self.scene.get_pairwise_contact_forces(
+#                     self.agent.robot.links_map["left_five_link"], self.box
+#                 )
+#                 + self.scene.get_pairwise_contact_forces(
+#                     self.agent.robot.links_map["left_three_link"], self.box
+#                 )
+#                 + self.scene.get_pairwise_contact_forces(
+#                     self.agent.robot.links_map["left_palm_link"], self.box
+#                 )
+#             )
+#             .abs()
+#             .sum(dim=1)
+#         )
+#         r_contact_forces = (
+#             (
+#                 self.scene.get_pairwise_contact_forces(
+#                     self.agent.robot.links_map["right_five_link"], self.box
+#                 )
+#                 + self.scene.get_pairwise_contact_forces(
+#                     self.agent.robot.links_map["right_three_link"], self.box
+#                 )
+#                 + self.scene.get_pairwise_contact_forces(
+#                     self.agent.robot.links_map["right_palm_link"], self.box
+#                 )
+#             )
+#             .abs()
+#             .sum(dim=1)
+#         )
+#         left_hand_hit_box = l_contact_forces > 10
+#         right_hand_hit_box = r_contact_forces > 10
+#         # is grasping the box if both hands contact the box and the tcp of the hands are below the grasp points on the box.
+#         box_grasped = (
+#             left_hand_hit_box
+#             & right_hand_hit_box
+#             & (
+#                 self.agent.right_tcp.pose.p[:, 2]
+#                 < self.box_right_grasp_point.p[:, 2] + 0.04
+#             )
+#             & (
+#                 self.agent.left_tcp.pose.p[:, 2]
+#                 < self.box_left_grasp_point.p[:, 2] + 0.04
+#             )
+#         )
 
-    @property
-    def _default_sensor_configs(self):
-        pose = sapien_utils.look_at([1.0, 0.0, 1.6], [0, 0.0, 0.65])
-        return [
-            CameraConfig("base_camera", pose=pose, width=128, height=128, fov=np.pi / 3)
-        ]
+#         # simply requires box to be resting somewhere on the correct table
+#         box_at_correct_table_z = (0.751 > self.box.pose.p[:, 2]) & (
+#             self.box.pose.p[:, 2] > 0.750
+#         )
+#         box_at_correct_table_xy = (
+#             (0.78 > self.box.pose.p[:, 0])
+#             & (self.box.pose.p[:, 0] > -0.78)
+#             & (1.0 > self.box.pose.p[:, 1])
+#             & (self.box.pose.p[:, 1] > 0.0)
+#         )
+#         # box_at_correct_table = torch.linalg.norm(self.box.pose.p - torch.tensor([0, 0.66, 0.731], device=self.device), dim=1) < 0.05
+#         box_at_correct_table = box_at_correct_table_z & box_at_correct_table_xy
+
+#         facing_table_with_box = (-1.7 < self.agent.robot.qpos[:, 0]) & (
+#             self.agent.robot.qpos[:, 0] < -1.4
+#         )  # in this range the robot is probably facing the box on the left table.
+#         return {
+#             "success": ~box_grasped & box_at_correct_table,
+#             "left_hand_hit_box": l_contact_forces > 0,
+#             "right_hand_hit_box": r_contact_forces > 0,
+#             "box_grasped": box_grasped,
+#             "box_at_correct_table_xy": box_at_correct_table_xy,
+#             "facing_table_with_box": facing_table_with_box,
+#         }
+
+#     def compute_stage_indicator(self):
+#         eval_info = self.evaluate()
+#         return {
+#             "stage_1": (
+#                 torch.logical_or(
+#                     eval_info["box_grasped"], eval_info["box_at_correct_table_xy"]
+#                 )
+#             ).float(),  # allow releasing the cube when stacked
+#             "stage_2": (
+#                 torch.logical_or(
+#                     eval_info["box_at_correct_table_xy"], eval_info["success"]
+#                 )
+#             ).float(),
+#         }
+
+#     @property
+#     def _default_sensor_configs(self):
+#         pose = sapien_utils.look_at([1.0, 0.0, 1.6], [0, 0.0, 0.65])
+#         return [
+#             CameraConfig("base_camera", pose=pose, width=128, height=128, fov=np.pi / 3)
+#         ]

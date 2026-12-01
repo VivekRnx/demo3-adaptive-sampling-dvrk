@@ -62,7 +62,7 @@ class ObservationConverter(object):
 
     def get_obs(self, env):
         if self.env_obs is not None:
-            self.env_obs.set_state_dict(env.get_state_dict())
+            self.env_obs.unwrapped.set_state_dict(env.unwrapped.get_state_dict())
             return self.env_obs.get_obs()
         return env.get_obs(self.obs_type)
 

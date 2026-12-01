@@ -164,7 +164,7 @@ class ManiSkillWrapper(gym.Wrapper):
         super().__init__(env)
         self.env = env
         self.cfg = cfg
-        self.action_space = env.single_action_space
+        self.action_space = env.unwrapped.single_action_space
         self.max_episode_steps = cfg.max_episode_steps
 
         self.obs_keys = cfg.get("obs_keys", None)
@@ -176,10 +176,10 @@ class ManiSkillWrapper(gym.Wrapper):
         else:
             self.observation_space = gym.spaces.Box(
                 low=np.full(
-                    env.single_observation_space.shape, -np.inf, dtype=np.float32
+                    env.unwrapped.single_observation_space.shape, -np.inf, dtype=np.float32
                 ),
                 high=np.full(
-                    env.single_observation_space.shape, np.inf, dtype=np.float32
+                    env.unwrapped.single_observation_space.shape, np.inf, dtype=np.float32
                 ),
                 dtype=np.float32,
             )
@@ -188,10 +188,10 @@ class ManiSkillWrapper(gym.Wrapper):
         return torch.tensor(
             [
                 self.action_space.sample().astype(np.float32)
-                for _ in range(self.num_envs)
+                for _ in range(self.env.unwrapped.num_envs)
             ],
             dtype=torch.float32,
-            device=self.env.device,
+            device=self.env.unwrapped.device,
         )
 
     def reset(self, seed=None):
@@ -206,18 +206,18 @@ class ManiSkillWrapper(gym.Wrapper):
         if isinstance(obs, dict):
             obs = select_obs(self.obs_keys, obs)
         self._t += 1
-        done = torch.tensor([self._t >= self.max_episode_steps] * self.num_envs)
+        done = torch.tensor([self._t >= self.max_episode_steps] * self.env.unwrapped.num_envs)
         return obs, reward, terminated, done, info
 
     def reward(self, **kwargs):
-        return self.env.get_reward(
-            obs=self.env.get_obs(),
+        return self.env.unwrapped.get_reward(
+            obs=self.env.unwrapped.get_obs(),
             action=self.env.action_space.sample(),
-            info=self.env.get_info(),
+            info=self.env.unwrapped.get_info(),
         )
 
     def get_obs(self, *args, **kwargs):
-        return select_obs(self.obs_keys, self.env.get_obs())
+        return select_obs(self.obs_keys, self.env.unwrapped.get_obs())
 
     @property
     def unwrapped(self):

@@ -90,10 +90,22 @@ class WorldModel(nn.Module):
     def total_params(self):
         return sum(p.numel() for p in self.parameters() if p.requires_grad)
 
+    # def to(self, *args, **kwargs):
+    #     """
+    #     Overriding `to` method to also move additional tensors to device.
+    #     """
+    #     super().to(*args, **kwargs)
+    #     self.init()
+    #     return self
+
     def to(self, *args, **kwargs):
         """
         Overriding `to` method to also move additional tensors to device.
         """
+        for module in self.modules():
+            for name, param in list(module._parameters.items()):
+                if param is not None and param.is_meta:
+                    module._parameters[name] = None
         super().to(*args, **kwargs)
         self.init()
         return self
