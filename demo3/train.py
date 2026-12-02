@@ -67,7 +67,7 @@ def train(cfg: dict):
         # DEMO3
         cfg.algorithm = "DEMO3" if cfg.use_demos else "TD-MPC2 + Reward Learning"
         trainer_cls = Demo3Trainer
-        cfg.n_stages = env_.n_stages
+        cfg.n_stages = env_.unwrapped.n_stages
         buffer_cls = EnsembleBuffer if cfg.use_demos else Demo3Buffer
     elif cfg.use_demos:
         # MoDem

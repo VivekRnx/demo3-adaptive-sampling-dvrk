@@ -19,7 +19,7 @@ class Demo3Trainer(Trainer):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
 
-        assert self.env.reward_mode in [
+        assert self.env.unwrapped.reward_mode in [
             "semi_sparse"
         ], "Reward mode is incompatible with DEMO3"
 
@@ -113,7 +113,7 @@ class Demo3Trainer(Trainer):
 
         stage_success = {
             f"stage_{s}_success": ((torch.cat(ep_max_rewards) >= s).float().mean())
-            for s in range(1, self.env.n_stages + 1)
+            for s in range(1, self.env.unwrapped.n_stages + 1)
         }
         eval_metrics.update(stage_success)
 

@@ -10,7 +10,7 @@ from tensordict.tensordict import TensorDict
 class Discriminator(nn.Module):
     def __init__(self, envs, cfg, state_shape=None, compile=False):
         super().__init__()
-        self.n_stages = envs.n_stages
+        self.n_stages = envs.unwrapped.n_stages
         state_shape = (
             np.prod(state_shape)
             if state_shape
