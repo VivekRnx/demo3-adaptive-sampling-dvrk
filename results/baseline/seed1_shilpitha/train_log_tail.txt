@@ -1,0 +1,100 @@
+ train            E: 4,144                 I: 414,400               R: 209.6                 MAX_R: 3.0               S: 0.8                   T: 7:55:09            
+ eval             E: 4,144                 I: 416,000               R: 193.8                 MAX_R: 3.0               S: 0.7                   T: 7:57:01            
+ train            E: 4,160                 I: 416,000               R: 204.2                 MAX_R: 3.0               S: 0.8                   T: 7:57:01            
+ train            E: 4,176                 I: 417,600               R: 207.8                 MAX_R: 3.0               S: 0.8                   T: 7:58:12            
+ train            E: 4,192                 I: 419,200               R: 227.1                 MAX_R: 3.0               S: 0.9                   T: 7:59:22            
+ eval             E: 4,192                 I: 420,800               R: 206.8                 MAX_R: 3.0               S: 0.8                   T: 8:01:16            
+ train            E: 4,208                 I: 420,800               R: 207.8                 MAX_R: 3.0               S: 0.8                   T: 8:01:16            
+ train            E: 4,224                 I: 422,400               R: 84.7                  MAX_R: 3.0               S: 0.2                   T: 8:02:26            
+ train            E: 4,240                 I: 424,000               R: 188.1                 MAX_R: 3.0               S: 0.7                   T: 8:03:37            
+ eval             E: 4,240                 I: 425,600               R: 223.3                 MAX_R: 3.0               S: 0.8                   T: 8:05:31            
+ train            E: 4,256                 I: 425,600               R: 190.9                 MAX_R: 3.0               S: 0.7                   T: 8:05:31            
+ train            E: 4,272                 I: 427,200               R: 170.6                 MAX_R: 3.0               S: 0.7                   T: 8:06:41            
+ train            E: 4,288                 I: 428,800               R: 196.9                 MAX_R: 3.0               S: 0.8                   T: 8:07:52            
+ eval             E: 4,288                 I: 430,400               R: 192.9                 MAX_R: 3.0               S: 0.7                   T: 8:09:45            
+ train            E: 4,304                 I: 430,400               R: 187.6                 MAX_R: 3.0               S: 0.7                   T: 8:09:45            
+ train            E: 4,320                 I: 432,000               R: 213.9                 MAX_R: 3.0               S: 0.8                   T: 8:10:56            
+ train            E: 4,336                 I: 433,600               R: 129.6                 MAX_R: 3.0               S: 0.4                   T: 8:12:07            
+ eval             E: 4,336                 I: 435,200               R: 231.4                 MAX_R: 3.0               S: 0.9                   T: 8:14:00            
+ train            E: 4,352                 I: 435,200               R: 217.3                 MAX_R: 3.0               S: 0.8                   T: 8:14:00            
+ train            E: 4,368                 I: 436,800               R: 149.6                 MAX_R: 3.0               S: 0.4                   T: 8:15:11            
+ train            E: 4,384                 I: 438,400               R: 142.3                 MAX_R: 3.0               S: 0.4                   T: 8:16:21            
+ eval             E: 4,384                 I: 440,000               R: 220.9                 MAX_R: 3.0               S: 0.8                   T: 8:18:14            
+ train            E: 4,400                 I: 440,000               R: 221.8                 MAX_R: 3.0               S: 0.8                   T: 8:18:14            
+ train            E: 4,416                 I: 441,600               R: 185.1                 MAX_R: 3.0               S: 0.6                   T: 8:19:24            
+ train            E: 4,432                 I: 443,200               R: 222.1                 MAX_R: 3.0               S: 0.9                   T: 8:20:35            
+ train            E: 4,448                 I: 444,800               R: 211.6                 MAX_R: 3.0               S: 0.8                   T: 8:21:45            
+ eval             E: 4,448                 I: 446,400               R: 177.1                 MAX_R: 3.0               S: 0.6                   T: 8:23:38            
+ train            E: 4,464                 I: 446,400               R: 184.8                 MAX_R: 3.0               S: 0.7                   T: 8:23:39            
+ train            E: 4,480                 I: 448,000               R: 229.2                 MAX_R: 3.0               S: 0.8                   T: 8:24:49            
+ train            E: 4,496                 I: 449,600               R: 186.8                 MAX_R: 3.0               S: 0.7                   T: 8:26:00            
+Saving agent and discriminator checkpoints (step 450000)...
+ eval             E: 4,496                 I: 451,200               R: 192.6                 MAX_R: 3.0               S: 0.7                   T: 8:27:53            
+ train            E: 4,512                 I: 451,200               R: 143.8                 MAX_R: 3.0               S: 0.5                   T: 8:27:53            
+ train            E: 4,528                 I: 452,800               R: 189.1                 MAX_R: 3.0               S: 0.7                   T: 8:29:04            
+ train            E: 4,544                 I: 454,400               R: 215.4                 MAX_R: 3.0               S: 0.8                   T: 8:30:15            
+ eval             E: 4,544                 I: 456,000               R: 231.2                 MAX_R: 3.0               S: 0.8                   T: 8:32:09            
+ train            E: 4,560                 I: 456,000               R: 162.5                 MAX_R: 3.0               S: 0.6                   T: 8:32:09            
+ train            E: 4,576                 I: 457,600               R: 244.2                 MAX_R: 3.0               S: 0.9                   T: 8:33:19            
+ train            E: 4,592                 I: 459,200               R: 233.7                 MAX_R: 3.0               S: 0.8                   T: 8:34:30            
+ eval             E: 4,592                 I: 460,800               R: 218.8                 MAX_R: 3.0               S: 0.8                   T: 8:36:23            
+ train            E: 4,608                 I: 460,800               R: 187.8                 MAX_R: 3.0               S: 0.6                   T: 8:36:23            
+ train            E: 4,624                 I: 462,400               R: 205.0                 MAX_R: 3.0               S: 0.9                   T: 8:37:34            
+ train            E: 4,640                 I: 464,000               R: 202.2                 MAX_R: 3.0               S: 0.7                   T: 8:38:44            
+ eval             E: 4,640                 I: 465,600               R: 218.2                 MAX_R: 3.0               S: 0.8                   T: 8:40:37            
+ train            E: 4,656                 I: 465,600               R: 215.6                 MAX_R: 3.0               S: 0.8                   T: 8:40:37            
+ train            E: 4,672                 I: 467,200               R: 207.0                 MAX_R: 3.0               S: 0.8                   T: 8:41:48            
+ train            E: 4,688                 I: 468,800               R: 188.4                 MAX_R: 3.0               S: 0.7                   T: 8:42:58            
+ eval             E: 4,688                 I: 470,400               R: 204.6                 MAX_R: 3.0               S: 0.7                   T: 8:44:51            
+ train            E: 4,704                 I: 470,400               R: 225.2                 MAX_R: 3.0               S: 0.9                   T: 8:44:51            
+ train            E: 4,720                 I: 472,000               R: 177.4                 MAX_R: 3.0               S: 0.6                   T: 8:46:02            
+ train            E: 4,736                 I: 473,600               R: 197.5                 MAX_R: 3.0               S: 0.6                   T: 8:47:12            
+ eval             E: 4,736                 I: 475,200               R: 194.6                 MAX_R: 3.0               S: 0.7                   T: 8:49:05            
+ train            E: 4,752                 I: 475,200               R: 189.1                 MAX_R: 3.0               S: 0.6                   T: 8:49:05            
+ train            E: 4,768                 I: 476,800               R: 196.9                 MAX_R: 3.0               S: 0.7                   T: 8:50:16            
+ train            E: 4,784                 I: 478,400               R: 170.1                 MAX_R: 3.0               S: 0.7                   T: 8:51:26            
+ eval             E: 4,784                 I: 480,000               R: 228.0                 MAX_R: 3.0               S: 0.9                   T: 8:53:19            
+ train            E: 4,800                 I: 480,000               R: 208.0                 MAX_R: 3.0               S: 0.8                   T: 8:53:19            
+ train            E: 4,816                 I: 481,600               R: 191.9                 MAX_R: 3.0               S: 0.6                   T: 8:54:30            
+ train            E: 4,832                 I: 483,200               R: 167.3                 MAX_R: 3.0               S: 0.5                   T: 8:55:40            
+ train            E: 4,848                 I: 484,800               R: 195.8                 MAX_R: 3.0               S: 0.8                   T: 8:56:51            
+ eval             E: 4,848                 I: 486,400               R: 243.9                 MAX_R: 3.0               S: 0.9                   T: 8:58:43            
+ train            E: 4,864                 I: 486,400               R: 211.9                 MAX_R: 3.0               S: 0.8                   T: 8:58:43            
+ train            E: 4,880                 I: 488,000               R: 235.2                 MAX_R: 3.0               S: 0.9                   T: 8:59:53            
+ train            E: 4,896                 I: 489,600               R: 208.7                 MAX_R: 3.0               S: 0.7                   T: 9:01:04            
+ eval             E: 4,896                 I: 491,200               R: 178.4                 MAX_R: 3.0               S: 0.7                   T: 9:02:57            
+ train            E: 4,912                 I: 491,200               R: 224.1                 MAX_R: 3.0               S: 0.8                   T: 9:02:57            
+ train            E: 4,928                 I: 492,800               R: 191.6                 MAX_R: 3.0               S: 0.8                   T: 9:04:07            
+ train            E: 4,944                 I: 494,400               R: 225.1                 MAX_R: 3.0               S: 0.8                   T: 9:05:17            
+ eval             E: 4,944                 I: 496,000               R: 198.9                 MAX_R: 3.0               S: 0.7                   T: 9:07:10            
+ train            E: 4,960                 I: 496,000               R: 190.6                 MAX_R: 3.0               S: 0.7                   T: 9:07:10            
+ train            E: 4,976                 I: 497,600               R: 214.6                 MAX_R: 3.0               S: 0.8                   T: 9:08:20            
+ train            E: 4,992                 I: 499,200               R: 213.4                 MAX_R: 3.0               S: 0.8                   T: 9:09:30            
+Saving agent and discriminator checkpoints (step 500000)...
+ eval             E: 4,992                 I: 500,016               R: 211.1                 MAX_R: 3.0               S: 0.8                   T: 9:10:49            
+
+Training completed successfully
+	Command being timed: "python -u demo3/train.py task=ms-stack-cube-semi obs=rgb steps=500000 buffer_size=150000 n_demos=25 demo_path=/home/shilpitha/Documents/demo3/demos/authors-teacher/stack-cube-rgb-25.pkl maniskill.ik_solver=pseudo_inverse use_learned_reward=true eval_freq=5000 eval_episodes=32 save_freq=50000 log_in_run_dir=true seed=1 save_csv=true exp_name=baseline_seed1 hydra.run.dir=/home/shilpitha/Documents/demo3/runs/baseline_seed1"
+	User time (seconds): 47803.37
+	System time (seconds): 1129.75
+	Percent of CPU this job got: 148%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 9:11:00
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 22640732
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 111835275
+	Voluntary context switches: 9946949
+	Involuntary context switches: 600039
+	Swaps: 0
+	File system inputs: 16
+	File system outputs: 1528872
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+EXIT 0
