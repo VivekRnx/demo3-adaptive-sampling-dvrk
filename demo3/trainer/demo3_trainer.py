@@ -54,6 +54,7 @@ class Demo3Trainer(Trainer):
     def eval(self, pretrain=False):
         """Evaluate agent."""
         ep_rewards, ep_max_rewards, ep_successes, ep_seeds = [], [], [], []
+        dense_rewards, dense_labels = [], []
         for i in range(max(1, self.cfg.eval_episodes // self.cfg.num_envs)):
             seed = np.random.randint(2**31)
             obs, done, ep_reward, ep_max_reward, t = (
@@ -73,6 +74,15 @@ class Demo3Trainer(Trainer):
                     else self.agent.act(obs, t0=t == 0, eval_mode=True)
                 )
                 obs, reward, done, info = self.env.step(action)
+                if not pretrain:
+                    # Dense reward the agent is trained on: f(stage label, D(z_{t+1}))
+                    with torch.no_grad():
+                        z = self.agent.model.encode(
+                            obs.to(self.agent.device, non_blocking=True), None
+                        )
+                        label = reward.to(z.device).view(-1, 1)
+                        dense_rewards.append(self.disc.get_reward(z, label).view(-1).cpu())
+                        dense_labels.append(label.view(-1).cpu())
                 ep_reward += reward
                 ep_max_reward = (
                     torch.maximum(ep_max_reward, reward)
@@ -116,6 +126,19 @@ class Demo3Trainer(Trainer):
             for s in range(1, self.env.unwrapped.n_stages + 1)
         }
         eval_metrics.update(stage_success)
+
+        if not pretrain:
+            r, lab = torch.cat(dense_rewards), torch.cat(dense_labels).round().long()
+            eval_metrics["disc_trained"] = float(all(self.disc.trained))
+            for s in range(self.env.unwrapped.n_stages + 1):
+                rs = r[lab == s]
+                eval_metrics[f"dense_r_stage{s}_n"] = len(rs)
+                eval_metrics[f"dense_r_stage{s}_mean"] = (
+                    rs.mean().item() if len(rs) else float("nan")
+                )
+                eval_metrics[f"dense_r_stage{s}_std"] = (
+                    rs.std(unbiased=False).item() if len(rs) else float("nan")
+                )
 
         return eval_metrics
 
@@ -288,6 +311,23 @@ class Demo3Trainer(Trainer):
                     )
                 train_metrics.update(disc_train_metrics)
                 train_metrics.update(agent_train_metrics)
+
+                # Learned dense reward (paper Eq. 4): switch every stage discriminator on
+                # once the seed-phase update burst has trained them.
+                if (
+                    self._step == self.cfg.seed_steps
+                    and self.cfg.get("use_learned_reward", True)
+                ):
+                    for k in range(self.disc.n_stages):
+                        self.disc.set_trained(k)
+                    print(
+                        colored(
+                            f"Learned reward enabled for stages 0..{self.disc.n_stages - 1}"
+                            f" at step {self._step}",
+                            "green",
+                            attrs=["bold"],
+                        )
+                    )
 
             self._step += self.cfg.num_envs
 

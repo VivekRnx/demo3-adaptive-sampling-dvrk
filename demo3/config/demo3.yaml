@@ -39,6 +39,7 @@ save_csv: false
 
 # reward learning
 enable_reward_learning: true
+use_learned_reward: true # train on stage + tanh(D_stage) (Eq. 4); disc switched on after the seed-phase burst
 n_stages: ???
 demo_path: ??? #/path/to/demos/data.pkl
 discriminator:
