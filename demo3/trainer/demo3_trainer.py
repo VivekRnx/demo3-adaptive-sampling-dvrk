@@ -269,10 +269,15 @@ class Demo3Trainer(Trainer):
         print(colored("\nReplay buffer seeding", "yellow", attrs=["bold"]))
         train_metrics, done, eval_next = {}, torch.tensor(True), False
         next_save = self.cfg.save_freq
+        next_eval = 0
         while self._step <= self.cfg.steps:
 
-            # Evaluate agent periodically
-            if self._step % self.cfg.eval_freq == 0:
+            # Evaluate agent periodically: flag the first step at/after each multiple of
+            # eval_freq (step advances by num_envs, so step % eval_freq == 0 can be skipped,
+            # e.g. eval_freq=5000 with 16 envs would only fire every 10k); the eval itself
+            # runs at the next episode boundary.
+            if self._step >= next_eval:
+                next_eval += self.cfg.eval_freq
                 eval_next = True
 
             # Save Disc and Agent periodically (first step at/after each multiple of
@@ -383,6 +388,12 @@ class Demo3Trainer(Trainer):
                     )
 
             self._step += self.cfg.num_envs
+
+        # Final eval if one was due but no episode boundary came before the end
+        if eval_next:
+            eval_metrics = self.eval()
+            eval_metrics.update(self.common_metrics())
+            self.logger.log(eval_metrics, "eval")
 
         self.logger.save_agent(self.disc, identifier="disc_final")
         self.logger.finish(self.agent)
