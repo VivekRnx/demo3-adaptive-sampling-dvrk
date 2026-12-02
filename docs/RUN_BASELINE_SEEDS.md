@@ -118,7 +118,7 @@ You need **write access** to push results at the end, so Vivek must be a collabo
 The demo file is too large for git. **Every run must use the exact same file as seed 1. Don't regenerate it**, because a regenerated file would contain different rollouts.
 
 - File: `stack-cube-rgb-25.pkl` (about 257 MB)
-- Get it from: <PASTE LINK>
+- Get it from: https://drive.google.com/drive/folders/19QZGrtpTXV_h5OAhGsXLYK-2mI0hVJa5?dmr=1&ec=wgc-drive-%5Bmodule%5D-goto
 - Put it at: `$HOME/Documents/demo3/demos/authors-teacher/stack-cube-rgb-25.pkl`
 - Verify: `sha256sum` must equal **`a3327529e83ab3bb5e1ddd0f07d5680c5d610cda558266ca5b1b15f47e1892cb`**. If it doesn't, stop.
 - Check it loads:
