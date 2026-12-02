@@ -14,7 +14,7 @@ You are helping run one **baseline seed** of a class project experiment on this 
   2. 50% of every training batch drawn from the demos
   3. per-stage discriminators that add a learned dense bonus on top of a sparse stage reward
 - **Our project:** compare DEMO³'s uniform replay sampling against a stage-aware adaptive sampler that upweights chunks from the stage the robot is currently failing at. **This file only covers the baseline (uniform sampling) seeds.** The sampler code doesn't exist yet. Don't write it.
-- **Task:** ManiSkill3 `ms-stack-cube-semi`: a Panda arm stacks cube A on cube B. Stages: 0 nothing, 1 grasped, 2 A on B while grasped, 3 success.
+- **Task:** ManiSkill3 `ms-stack-cube-semi`: a Panda arm stacks cube A on cube B. The stage label is a sum of indicators: (grasped-or-success) + (on-B-or-success) + success, so it runs 0–3. Label 1 can mean "grasped" or "on B, just released".
 - **Inputs:** two RGB cameras (128×128) plus robot joint state. **No privileged object state** (`obs=rgb`).
 
 ## 2. What has already been done (on the owner's laptop)
@@ -44,6 +44,8 @@ Branch with all of this: `repro/demo3-fixes`, commit `505b8d31352d9f79fba5861064
 | Machine label | `vivek` |
 | Expected time | about 5.5–6 h on an RTX 5070 Laptop; yours may differ |
 
+**Run only seed 2.** Shilpitha runs seed 3 tonight. Never run any other seed unless Vivek says so in writing.
+
 Run exactly one GPU training job at a time. Two at once slows both down a lot.
 
 ## 4. Machine requirements (check these first, before installing anything)
@@ -52,13 +54,48 @@ Report each of these to the user:
 
 1. **OS:** native Linux (Ubuntu 22.04 or 24.04). **Not Windows, not WSL.** ManiSkill has no GPU simulation on Windows, and no GPU simulation or rendering on WSL.
 2. **GPU:** NVIDIA, with **≥ 8 GB VRAM**. The run peaked at about 6 GB. Report the model and compute capability.
-3. **System RAM:** **≥ 30 GB**, with swap. The 150k-step RGB replay buffer plus the process reached 22.6 GB. With less than about 28 GB total, stop and report. Don't shrink the buffer; that would change the experiment.
+3. **System RAM:** the 150k-step RGB replay buffer plus the process reached 22.6 GB in seed 1.
+   - **≥ 32 GB total:** fine.
+   - **28–32 GB:** OK only with nothing else heavy open (close browsers, IDEs and other big apps for the whole run).
+   - **< 28 GB:** stop and report.
+   - **Never shrink the buffer**, because that would change the experiment.
 4. **Disk:** ≥ 20 GB free.
-5. **Vulkan:** `vulkaninfo --summary` must list the NVIDIA GPU. On laptops with hybrid graphics, also follow the Vulkan device selection in `SETUP.md` §2 and adapt `env.sh` to this machine.
+5. **Vulkan:** `vulkaninfo --summary` must list the NVIDIA GPU. See the `env.sh` notes in §5.
 
 ## 5. Software setup
 
-Follow `SETUP.md` in this repo step by step. **It documents every pitfall we hit.** Key rules:
+### 5a. Get the code (do this first)
+
+Use exactly this layout. `env.sh` and every path in this file assume the repo is at `~/Documents/demo3/repo`.
+
+```bash
+mkdir -p ~/Documents/demo3 && cd ~/Documents/demo3
+git clone https://github.com/shilpitha-03/demo3-adaptive-sampling.git repo
+cd repo
+git checkout repro/demo3-fixes
+git checkout -b results/vivek        # all of Vivek's commits go on this branch, from the start
+```
+
+You need **write access** to push results at the end, so Vivek must be a collaborator on the repo. The repo is public, so `git ls-remote https://github.com/shilpitha-03/demo3-adaptive-sampling.git` only proves *read* access. Check write access with `gh api repos/shilpitha-03/demo3-adaptive-sampling --jq .permissions.push`, which must print `true`. If it doesn't, tell the user now; it doesn't block the run itself.
+
+### 5b. Which parts of `SETUP.md` apply
+
+**Only these apply: `SETUP.md` §1, §2, §4, §5 and §6, including Gates 1–3.**
+
+**SKIP these sections:**
+- **§3 (clone):** it clones the upstream repo. You already cloned ours in 5a.
+- **§7 (source edits):** these edits are **already committed** on `repro/demo3-fixes`. Re-applying them, for example with the `sed` one-liner in §7.4, turns `.unwrapped` into `.unwrapped.unwrapped` and breaks the code.
+- **§8 and §9 (checkpoints, Gate 4):** not needed for training.
+- §10 (freeze) also doesn't apply. 5d says how to record the environment instead.
+
+### 5c. `env.sh` (Vulkan device selection)
+
+- `env.sh` is **already in the repo**, so don't create it as `SETUP.md` §2 says. Adapt the committed one instead.
+- It was written for the owner's **hybrid-graphics laptop** (Intel + NVIDIA). Adapt the `VK_*` and `__NV_PRIME_*` / `__GLX_*` lines until `vulkaninfo --summary` lists the NVIDIA GPU. On a desktop with only an NVIDIA GPU, you may just need to remove the PRIME lines.
+- **Don't commit `env.sh` changes.** Keep them local, for example with `git update-index --skip-worktree env.sh`.
+- **The first run downloads the PhysX GPU library** into `~/.sapien`. This takes a few minutes and is normal; it happens only once.
+
+### 5d. Key rules
 
 - **Python 3.10**, conda env named `demo3`.
 - **torch:** pick a build whose CUDA version supports *this* GPU.
@@ -81,7 +118,7 @@ Follow `SETUP.md` in this repo step by step. **It documents every pitfall we hit
 The demo file is too large for git. **Every run must use the exact same file as seed 1. Don't regenerate it**, because a regenerated file would contain different rollouts.
 
 - File: `stack-cube-rgb-25.pkl` (about 257 MB)
-- Get it from: <PASTE YOUR DRIVE LINK HERE>
+- Get it from: <PASTE LINK>
 - Put it at: `$HOME/Documents/demo3/demos/authors-teacher/stack-cube-rgb-25.pkl`
 - Verify: `sha256sum` must equal **`a3327529e83ab3bb5e1ddd0f07d5680c5d610cda558266ca5b1b15f47e1892cb`**. If it doesn't, stop.
 - Check it loads:
@@ -95,15 +132,24 @@ The demo file is too large for git. **Every run must use the exact same file as 
 Run the same command as in §8, but with `steps=20000`, `pretrain.n_epochs=2000`, `exp_name=smoke_vivek`, and output to `$HOME/Documents/demo3/runs/smoke_vivek`.
 
 **Pass if all of these hold:**
-- It exits cleanly.
-- `eval.csv` exists and has the per-stage columns.
-- After the update burst at 16k steps, the dense-reward std within a stage is **> 0**.
+- `$RUN/train.log` ends with `EXIT 0`.
 - No traceback in the log.
+- `$RUN/eval.csv` exists and has the columns `stage_1_success`, `dense_r_stage0_std`, `dense_r_stage1_std`, `dense_r_stage2_std` and `disc_trained`.
+- In the last row of `eval.csv`, the one after the update burst at 16k steps, `disc_trained` is 1 and `dense_r_stage0_std` is **> 0**. Before the burst it is exactly 0.
+  - `dense_r_stage1_std` and `dense_r_stage2_std` may be NaN or 0 this early, because the agent rarely reaches those stages in 20k steps.
 
 Also report:
 - wall-clock hours per 100k env steps, measured after 16k steps
 - peak VRAM (`nvidia-smi`)
 - peak system RAM
+
+**STOP after the smoke test (human gate).** Report to the user:
+- the package versions (§5)
+- wall-clock hours per 100k env steps, measured after 16k
+- peak VRAM and peak system RAM
+- pass or fail on each criterion above
+
+Then **wait for Vivek to say "go"** before launching the real run. Don't launch it on your own.
 
 **If the smoke test fails:** report the traceback. You may fix **only machine- or setup-specific problems**, such as Vulkan device selection, a missing system package, or an environment variable. Log every change. **Don't edit algorithm code or configs.** If a fix seems to need that, stop and ask.
 
@@ -149,6 +195,25 @@ The smoke test in §7 uses the same block with these values changed: `steps=2000
 
 **Don't change any other setting.** Every run must be identical except the seed and the machine.
 
+### Where outputs go
+
+Because of `log_in_run_dir=true`, everything goes into the run folder `$RUN`. Nothing is written to `repo/logs/` and nothing goes into the repo.
+
+| File | Location |
+|---|---|
+| eval metrics | `$RUN/eval.csv`, one row per eval |
+| training metrics | `$RUN/train.csv`, one row per batch of 16 training episodes |
+| checkpoints | `$RUN/models/agent_<step>.pt` and `disc_<step>.pt` every 50k, plus `final.pt` and `disc_final.pt` |
+| log | `$RUN/train.log`, ending with an `EXIT <code>` line |
+| config | `$RUN/.hydra/config.yaml` (copied to `$RUN/config.yaml` at the end) and `$RUN/.hydra/overrides.yaml` |
+| other | `$RUN/commit.txt`, `$RUN/gpu_temp.csv`, `$RUN/launch.log` |
+
+Key `eval.csv` columns:
+- `episode_success`: success at the end of the episode
+- `stage_1_success`, `stage_2_success`, `stage_3_success`: reached that stage at some point
+- `dense_r_stage{k}_std`, `dense_r_stage{k}_mean`, `dense_r_stage{k}_n` for k = 0, 1, 2, 3: the learned dense reward's std, mean and sample count within stage label k
+- `disc_trained`: 1 once the learned reward is on
+
 Before launching, save `git rev-parse HEAD` to `commit.txt` in the run folder. It must equal `505b8d31352d9f79fba5861064e3e1344a5d73c5`, or a later commit that only adds docs, results or the offline scripts in `tools/` (plotting and demo analysis; training never imports them). Check with `git diff --stat 505b8d3 HEAD -- demo3/`, which must print nothing. If the code differs, stop.
 
 Then confirm to the user that:
@@ -160,15 +225,15 @@ Machine care: keep it plugged in, lid open, on a hard surface. Don't run other G
 
 ## 9. When it finishes
 
-1. The log ends with `EXIT 0`. Anything else means it crashed: report the last 50 lines and stop.
+1. **Done means `$RUN/train.log` ends with the line `EXIT 0`.** Anything else, including a missing `EXIT` line once the process has gone, means it crashed: report the last 50 lines of `train.log` and stop.
 2. Copy these into `results/baseline/seed2_vivek/` in the repo:
-   - `eval.csv`, `train.csv`, `gpu_temp.csv`
-   - the saved config, `commit.txt`
-   - `env.yaml`, `pip.txt`
-   - the last 100 lines of the log, as `train_log_tail.txt`
-   - plots from `tools/plot_run.py` if it's in the repo
+   - `$RUN/eval.csv`, `$RUN/train.csv`, `$RUN/gpu_temp.csv`
+   - `$RUN/config.yaml`, `$RUN/.hydra/overrides.yaml`, `$RUN/commit.txt`
+   - `env.yaml` and `pip.txt` (already saved there in §5)
+   - `tail -n 100 $RUN/train.log > results/baseline/seed2_vivek/train_log_tail.txt`
+   - the plot: run `python tools/plot_run.py $RUN`, then copy `$RUN/plots/curves.png`
 3. **Don't commit:** checkpoints, replay buffers, demo files or videos. They're too large.
-4. Commit on a new branch `results/vivek`, with message `baseline seed <seed> (vivek): <final success>% at 300k`, and push. **Don't push to `repro/demo3-fixes` or `main`.**
+4. Commit on branch `results/vivek` (created in §5a), with message `baseline seed <seed> (vivek): <final success>% at 300k`, and push. **Don't push to `repro/demo3-fixes` or `main`.**
 5. Report to the user:
    - final success at 300k
    - average of the last 5 evals
