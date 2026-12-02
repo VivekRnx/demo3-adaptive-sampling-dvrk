@@ -268,15 +268,18 @@ class Demo3Trainer(Trainer):
         # Start interactive training
         print(colored("\nReplay buffer seeding", "yellow", attrs=["bold"]))
         train_metrics, done, eval_next = {}, torch.tensor(True), False
+        next_save = self.cfg.save_freq
         while self._step <= self.cfg.steps:
 
             # Evaluate agent periodically
             if self._step % self.cfg.eval_freq == 0:
                 eval_next = True
 
-            # Save Disc and Agent periodically
-            if self._step % self.cfg.save_freq == 0 and self._step > 0:
-                print("Saving agent and discriminator checkpoints...")
+            # Save Disc and Agent periodically (first step at/after each multiple of
+            # save_freq, so intervals that are not multiples of num_envs still work)
+            if self._step >= next_save:
+                next_save += self.cfg.save_freq
+                print(f"Saving agent and discriminator checkpoints (step {self._step})...")
                 self.logger.save_agent(self.disc, identifier=f"disc_{self._step}")
                 self.logger.save_agent(self.agent, identifier=f"agent_{self._step}")
 
@@ -381,4 +384,5 @@ class Demo3Trainer(Trainer):
 
             self._step += self.cfg.num_envs
 
+        self.logger.save_agent(self.disc, identifier="disc_final")
         self.logger.finish(self.agent)
