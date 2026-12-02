@@ -317,9 +317,12 @@ class Logger:
                 _d[category + "/" + k] = v
             self._wandb.log(_d)
         if category == "eval" and self._save_csv:
-            keys = ["step", "episode_reward"]
-            self._eval.append(np.array([d[keys[0]], d[keys[1]]]))
-            pd.DataFrame(np.array(self._eval)).to_csv(
-                self._log_dir / "eval.csv", header=keys, index=None
-            )
+            # Log every scalar eval metric (success, stage_k_success, ...), not just reward
+            row = {
+                k: (v.item() if hasattr(v, "item") else v)
+                for k, v in d.items()
+                if v is not None
+            }
+            self._eval.append(row)
+            pd.DataFrame(self._eval).to_csv(self._log_dir / "eval.csv", index=None)
         self._print(d, category)
