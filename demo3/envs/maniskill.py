@@ -168,6 +168,8 @@ class ManiSkillWrapper(gym.Wrapper):
         self.max_episode_steps = cfg.max_episode_steps
 
         self.obs_keys = cfg.get("obs_keys", None)
+        self.ik_solver = cfg.get("ik_solver", "default")
+        self._apply_ik_solver()
 
         if hasattr(self.env.observation_space, "spaces"):
             # Dict
@@ -194,9 +196,22 @@ class ManiSkillWrapper(gym.Wrapper):
             device=self.env.unwrapped.device,
         )
 
+    def _apply_ik_solver(self):
+        """Set the delta-IK solver of every EE-pose controller ("default" keeps ManiSkill's
+        levenberg_marquardt). Re-applied after each reset because reconfiguration rebuilds
+        the agent and its controllers."""
+        if self.ik_solver in (None, "default"):
+            return
+        controller = self.env.unwrapped.agent.controller
+        subcontrollers = getattr(controller, "controllers", {"": controller}).values()
+        for c in subcontrollers:
+            if hasattr(c.config, "delta_solver_config"):
+                c.config.delta_solver_config = dict(type=self.ik_solver, alpha=1.0)
+
     def reset(self, seed=None):
         self._t = 0
         obs, info = self.env.reset(seed=seed, options=None)
+        self._apply_ik_solver()
         return (select_obs(self.obs_keys, obs) if isinstance(obs, dict) else obs), info
 
     def step(self, action):

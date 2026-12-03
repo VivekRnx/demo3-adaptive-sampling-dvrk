@@ -14,8 +14,8 @@ class TensorWrapper(gym.Wrapper):
     def __init__(self, env):
         super().__init__(env)
         self.max_episode_steps = env.max_episode_steps
-        self.num_envs = env.num_envs if hasattr(env, "num_envs") else 1
-        self._wrapped_vectorized = hasattr(env, "num_envs")
+        self.num_envs = env.unwrapped.num_envs if hasattr(env.unwrapped, "num_envs") else 1
+        self._wrapped_vectorized = hasattr(env.unwrapped, "num_envs")
 
     def rand_act(self):
         return self._try_f32_tensor(self.env.rand_act())

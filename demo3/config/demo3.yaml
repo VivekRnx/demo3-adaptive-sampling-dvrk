@@ -18,6 +18,7 @@ batch_size: 256
 steps_per_update: 4 # utd = steps_per_update / num_envs (in this implementation)
 buffer_size: 300_000
 save_freq: 500_000
+log_in_run_dir: false # true: work_dir (CSVs, models/) = hydra.run.dir instead of logs/<task>/<seed>/<exp_name>
 demo_sampling_ratio: 0.5 # Demonstration sampling ratio
 policy_pretraining: true
 use_demos: ???
@@ -39,6 +40,7 @@ save_csv: false
 
 # reward learning
 enable_reward_learning: true
+use_learned_reward: true # train on stage + tanh(D_stage) (Eq. 4); disc switched on after the seed-phase burst
 n_stages: ???
 demo_path: ??? #/path/to/demos/data.pkl
 discriminator:

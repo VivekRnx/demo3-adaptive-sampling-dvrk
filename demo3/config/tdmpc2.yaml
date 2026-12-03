@@ -107,6 +107,7 @@ maniskill:
     sim_backend: gpu
     action_penalty: false
     max_bc_steps: 3e4 #30_000
+    ik_solver: default # delta-IK for pd_ee_delta_pose: default (levenberg_marquardt) | pseudo_inverse
     camera:
         image_size: 128 # 64, 128, 256
 

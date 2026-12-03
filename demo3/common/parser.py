@@ -63,13 +63,19 @@ def parse_cfg(cfg: OmegaConf) -> OmegaConf:
             pass
 
     # Convenience
-    cfg.work_dir = (
-        Path(hydra.utils.get_original_cwd())
-        / "logs"
-        / cfg.task
-        / str(cfg.seed)
-        / cfg.exp_name
-    )
+    if cfg.get("log_in_run_dir", False):
+        # Logs, CSVs and checkpoints go into the Hydra run dir (hydra.run.dir=...)
+        from hydra.core.hydra_config import HydraConfig
+
+        cfg.work_dir = Path(HydraConfig.get().runtime.output_dir)
+    else:
+        cfg.work_dir = (
+            Path(hydra.utils.get_original_cwd())
+            / "logs"
+            / cfg.task
+            / str(cfg.seed)
+            / cfg.exp_name
+        )
     cfg.task_title = cfg.task.replace("-", " ").title()
     cfg.bin_size = (cfg.vmax - cfg.vmin) / (
         cfg.num_bins - 1
