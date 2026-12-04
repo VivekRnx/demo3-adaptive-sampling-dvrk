@@ -1,0 +1,84 @@
+[PASS] relabel: 0,1,2,1,3 -> on-B release keeps 2  -- got [0, 0, 1, 2, 2, 3]
+[PASS] relabel: 3->1->3 flicker keeps 3  -- got [0, 1, 2, 3, 3, 3, 3]
+[PASS] relabel: 0,1,2,0,1,2,3 re-grasp resets memory  -- got [0, 0, 1, 2, 0, 1, 2, 3]
+[PASS] relabel: reset row is 0 whatever its label  -- got [0, 1, 2]
+[PASS] relabel: label-1 with no earlier 2/3 stays 1  -- got [0, 1, 1, 0, 1]
+Buffer capacity: 2,525
+Storage required: 0.00 GB
+Using CPU memory for storage.
+Filled demo buffer with 25 trajectories
+Buffer capacity: 150,000
+Storage required: 0.04 GB
+Using CPU memory for storage.
+
+  state demos: 25 episodes, 2525 rows
+                                         s0     s1     s2     s3  total
+  label counts (excl. reset rows)        92    156    350   1902   2500
+  sampling stage, all rows              117     96    387   1925   2525
+  valid chunk starts                    117     96    387   1850   2450
+  natural chunk-start share           0.048  0.039  0.158  0.755
+[PASS] state: label counts == [92, 156, 350, 1902]  -- got [np.int64(92), np.int64(156), np.int64(350), np.int64(1902)]
+[PASS] state: valid starts == rows - 3 per episode  -- 2450
+[PASS] state: starts per stage <= rows per sampling stage
+[PASS] state: every bucketed start has its stage and stays in its episode
+Buffer capacity: 2,525
+Storage required: 0.25 GB
+Using CPU memory for storage.
+Filled demo buffer with 25 trajectories
+Buffer capacity: 150,000
+Storage required: 14.77 GB
+Using CPU memory for storage.
+
+  rgb demos: 25 episodes, 2525 rows
+                                         s0     s1     s2     s3  total
+  label counts (excl. reset rows)        84    135    353   1928   2500
+  sampling stage, all rows              109     80    397   1939   2525
+  valid chunk starts                    109     80    397   1864   2450
+  natural chunk-start share           0.044  0.033  0.162  0.761
+[PASS] rgb: label counts == [84, 135, 353, 1928]  -- got [np.int64(84), np.int64(135), np.int64(353), np.int64(1928)]
+[PASS] rgb: valid starts == rows - 3 per episode  -- 2450
+[PASS] rgb: starts per stage <= rows per sampling stage
+[PASS] rgb: every bucketed start has its stage and stays in its episode
+[PASS] 10k sample() calls (1,280,000 chunks), fixed: |hist - w| < 1 pt  -- w=[0.25 0.25 0.25 0.25] hist=[0.2501 0.2501 0.2497 0.2501] max dev 0.031 pts
+[PASS] fixed: chunk stage == sampling stage of its first row
+[PASS] 10k sample() calls (1,280,000 chunks), adaptive example: |hist - w| < 1 pt  -- w=[0.1258 0.2613 0.3629 0.25  ] hist=[0.1262 0.2614 0.3623 0.2501] max dev 0.063 pts
+[PASS] adaptive example: chunk stage == sampling stage of its first row
+[PASS] no sampled chunk crosses an episode boundary (2000 batches)  -- 0 bad chunks
+Buffer capacity: 2,525
+Storage required: 0.25 GB
+Using CPU memory for storage.
+Filled demo buffer with 25 trajectories
+Buffer capacity: 150,000
+Storage required: 14.77 GB
+Using CPU memory for storage.
+Buffer capacity: 2,525
+Storage required: 0.25 GB
+Using CPU memory for storage.
+Filled demo buffer with 25 trajectories
+Buffer capacity: 150,000
+Storage required: 14.77 GB
+Using CPU memory for storage.
+[PASS] layout: obs/action/reward shapes, dtypes, devices identical  -- (4, 256) None, (3, 256, 7) torch.float32, (3, 256, 1) torch.int32
+[PASS] layout: task is None in both
+[PASS] original demo half is slice-major consecutive rows (what we reproduce)
+[PASS] per-row visitation: original vs expected (chi2)  -- chi2 2656, dof 2524
+[PASS] per-row visitation: new vs expected (chi2)  -- chi2 2552, dof 2524
+  total-variation distance original vs new row visitation: 0.0230 over 3000 batches
+[PASS] original's chunk-stage histogram == natural weights (< 1 pt)  -- orig [0.0444 0.033  0.1623 0.7603] natural [0.0445 0.0327 0.162  0.7608]
+[PASS] gathered demo half == storage rows (obs[t], action[1:], reward[1:])
+[PASS] adaptive weights match hand computation  -- [0.1258 0.2613 0.3629 0.25  ]
+[PASS] adaptive weights sum to 1, success share 0.25
+[PASS] lam floor: every stage <3 keeps >= 0.75*lam/3  -- [0.0978 0.0978 0.5543 0.25  ]
+[PASS] pass rates P(reach k+1 | reached k)  -- [0.8333 0.6    0.6667]
+[PASS] undefined pass rate -> prior 0.5  -- [0.  0.5 0.5]
+[PASS] warmup: 63 episodes -> fixed 0.25
+[PASS] 64 episodes -> adaptive weights live
+[PASS] sampler=fixed ignores p: stays 0.25
+[PASS] sampler_metrics has w/hist/reuse per stage, p per stage, n_episodes
+[PASS] sampler_metrics hist sums to 1 and resets
+[PASS] redistribute_empty
+[PASS] empty stage 1 -> warning
+[PASS] empty stage 1 -> weights 1/3,0,1/3,1/3
+[PASS] empty stage never drawn
+
+39/39 checks passed
