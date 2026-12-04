@@ -1,0 +1,6 @@
+seed,machine,last_eval_step,steps_to_50,success_300k,auc
+seed1,RTX 5070 Laptop (shilpitha),296000,185600,0.6250,0.2899
+seed2,RTX 5060 Laptop 8GB (vivek),300016,176000,0.7812,0.3383
+seed3,RTX 5070 Laptop (shilpitha),300016,155200,0.8750,0.4087
+seed4,RTX 5060 Laptop 8GB (vivek),300016,176000,0.8125,0.3398
+seed5,RTX 5070 Laptop (shilpitha),300016,166400,0.7812,0.3880
