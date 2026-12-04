@@ -2,7 +2,7 @@
 
 export VK_DRIVER_FILES=/usr/share/vulkan/icd.d/nvidia_icd.json
 export VK_ICD_FILENAMES=$VK_DRIVER_FILES
-export __NV_PRIME_RENDERER_OFFLOAD=1
+export __NV_PRIME_RENDER_OFFLOAD=1
 export __GLX_VENDOR_LIBRARY_NAME=nvidia
 export CUDA_VISIBLE_DEVICES=0
 
