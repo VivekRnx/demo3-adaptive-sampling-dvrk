@@ -11,6 +11,7 @@ from functools import partial
 from copy import deepcopy
 
 from common.discriminator import Discriminator
+from storage.stage_sampler import pass_rates_from_max_labels
 from trainer.base import Trainer
 
 
@@ -34,6 +35,12 @@ class Demo3Trainer(Trainer):
         self._recent_max_label = deque(maxlen=self._stat_window)
         self._recent_flags = deque(maxlen=self._stat_window)
         self._ep_flags = None
+        # Stage-aware demo sampling (sampler=fixed|adaptive); uniform leaves training unchanged
+        self._sampler_mode = self.cfg.get("sampler", "uniform")
+        if self._sampler_mode != "uniform":
+            assert self.cfg.stage_sampler.window <= self._stat_window, (
+                "stage_sampler.window must be <= train_stats_window"
+            )
 
         self.disc = Discriminator(
             self.env,
@@ -316,6 +323,20 @@ class Demo3Trainer(Trainer):
                             np.nanmax(tds["reward"], axis=0), len(self._tds) - 1
                         )
                     )
+                    if self._sampler_mode != "uniform":
+                        # Live pass rates over the last `window` episodes -> demo weights
+                        recent = list(self._recent_max_label)[
+                            -self.cfg.stage_sampler.window :
+                        ]
+                        self.buffer.set_pass_rates(
+                            pass_rates_from_max_labels(
+                                recent,
+                                self.env.unwrapped.n_stages,
+                                self.cfg.stage_sampler.prior,
+                            ),
+                            len(recent),
+                        )
+                        train_metrics.update(self.buffer.sampler_metrics())
                     train_metrics.update(self.common_metrics())
                     self.logger.log(train_metrics, "train")
                     self.seed_scheduler.step(train_metrics["episode_success"].item())
