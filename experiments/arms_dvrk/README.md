@@ -48,6 +48,19 @@ The sampler code (`demo3/storage/stage_sampler.py`), trainer, BC pretraining, di
 - **Order:** interleaved by seed: uniform 1, fixed 1, uniform 2, fixed 2, … So if the series stops early, the finished seeds are still paired, and slow drift on the machine hits both arms equally.
 - **Results:** `results/dvrk/<sampler>/seed<n>_vivek/`, with the same files as the ManiSkill arms.
 
+## Change of machines (2026-12-06, before any result)
+
+The series started on the laptop. At 13:24, after uniform seed 1 had started, Vivek moved most runs to Runpod to finish sooner. Each seed's two arms run on the same kind of machine:
+
+| Seeds | Machine | Runs |
+|---|---|---|
+| 1 | RTX 5060 Laptop 8 GB (vivek) | uniform, then fixed, one after the other |
+| 2–5 | Runpod RTX 4090 pods, Secure cloud, 16 vCPU (runpod) | one run per pod, all 8 in parallel |
+
+Runs on Runpod are named `dvrk_<sampler>_seed<n>_runpod`. They were set up with `runpod/setup.sh dvrk` and started by `scripts/dvrk_queue.sh` at the same code commit.
+
+In the smoke test, a 4090 pod trained at about the laptop's speed: 56 s against 52 s per 1,600 env steps. The pod's ~14-core CPU limit caps the simulators.
+
 ## Pre-registered metrics (fixed now, before any dVRK result)
 
 These are the same three metrics as `experiments/arms/README.md`, on 0–300k env steps:
