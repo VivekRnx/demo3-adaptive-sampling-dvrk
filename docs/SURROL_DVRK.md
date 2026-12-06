@@ -60,5 +60,6 @@ conda env `demo3-dvrk` (a clone of `demo3` with SurRoL installed), not this venv
 - Smoke test: `scripts/smoke_sampler_dvrk.sh`
 - Launch one run: `scripts/launch_dvrk.sh`
 - Run the arm series: `scripts/dvrk_queue.sh`
+- Run on Runpod GPU pods: `runpod/README.md` (`bash runpod/setup.sh dvrk`)
 - Plan and pre-registered metrics: `experiments/arms_dvrk/README.md`
 
