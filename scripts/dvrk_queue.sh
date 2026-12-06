@@ -10,6 +10,9 @@ set -u
 RUNS=$HOME/Documents/demo3/runs
 LAUNCH=$(cd "$(dirname "$0")" && pwd)/launch_dvrk.sh
 SEEDS=${SEEDS:-1 2 3 4 5}; SAMPLERS=${SAMPLERS:-uniform fixed}; LABEL=${LABEL:-vivek}
+# Minutes to wait for the first BC_L line. 5 catches the laptop's cold-GPU stall; Runpod pods
+# whose /workspace is network storage need ~6 min just to start the 16 simulators: use 20 there.
+STALL_MIN=${STALL_MIN:-5}
 log() { echo "[$(date '+%F %T')] $*"; }
 wait_idle() { while pgrep -f "python -u demo3/train.py" > /dev/null; do sleep 60; done; }
 
@@ -25,13 +28,13 @@ for seed in $SEEDS; do
     for try in 1 2 3; do
       SEED=$seed SAMPLER=$s bash "$LAUNCH" "$name" 300000 && log "launched $name (try $try)"
       ok=0
-      for i in $(seq 1 100); do
+      for i in $(seq 1 $((STALL_MIN * 20))); do
         grep -qE "BC_L" "$dir/train.log" 2>/dev/null && { ok=1; break; }
         grep -qE "Traceback|^EXIT" "$dir/train.log" 2>/dev/null && break
         sleep 3
       done
       [ $ok = 1 ] && break
-      log "$name: no BC_L line in 5 min, treating as stalled"
+      log "$name: no BC_L line in $STALL_MIN min, treating as stalled"
       pkill -TERM -f "exp_name=$name" ; sleep 20; pkill -KILL -f "exp_name=$name"; sleep 5
       mv "$dir" "${dir}_stalled$try"
     done
