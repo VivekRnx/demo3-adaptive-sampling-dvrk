@@ -50,14 +50,15 @@ The sampler code (`demo3/storage/stage_sampler.py`), trainer, BC pretraining, di
 
 ## Change of machines (2026-12-06, before any result)
 
-The series started on the laptop. At 13:24, after uniform seed 1 had started, Vivek moved most runs to Runpod to finish sooner. Each seed's two arms run on the same kind of machine:
+The series started on the laptop. At 13:24, after uniform seed 1 had started, Vivek moved most runs to Runpod to finish sooner. Each seed's two arms run on the same kind of machine (originally seed 1 on the laptop; see the update below):
 
 | Seeds | Machine | Runs |
 |---|---|---|
-| 1 | RTX 5060 Laptop 8 GB (vivek) | uniform, then fixed, one after the other |
-| 2–5 | Runpod RTX 4090 pods, Secure cloud, 16 vCPU (runpod) | one run per pod, all 8 in parallel |
+| 1–5 | Runpod RTX 4090 pods, Secure cloud, 16 vCPU (runpod) | one run per pod: seeds 2–5 in parallel, then seed 1 on the first two pods to finish |
 
 Runs on Runpod are named `dvrk_<sampler>_seed<n>_runpod`. They were set up with `runpod/setup.sh dvrk` and started by `scripts/dvrk_queue.sh` at the same code commit.
+
+**Update, 16:52: seed 1 also moved to Runpod.** On the laptop, uniform seed 1 crashed with a CUDA out-of-memory error at 100.8k steps (15:53, after 2.5 h). The training process held 1.2 GB of the 8 GB card. The rest went to the 16 simulator processes, each with its own GPU (EGL) render context, and OOM warnings had been building since 14:43. A relaunch could fail the same way, so both seed-1 runs now go to Runpod. The account allows 8 GPUs at a time, so the first two pods to finish a clean run each start one seed-1 run (`dvrk_<sampler>_seed1_runpod`). All 10 runs are now on the same kind of machine. The crashed run is kept, unused, at `runs/failed/dvrk_uniform_seed1_vivek_oom100k` on the laptop. Nothing from it was used for any decision.
 
 In the smoke test, a 4090 pod trained at about the laptop's speed: 56 s against 52 s per 1,600 env steps. The pod's ~14-core CPU limit caps the simulators.
 
