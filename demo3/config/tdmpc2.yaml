@@ -130,3 +130,10 @@ robosuite:
     max_bc_steps: 5e3 #50_000
     camera:
         image_size: 128 # 64, 128, 256
+
+surrol: # simulated dVRK (SurRoL, PyBullet); task surrol-peg-transfer-semi
+    max_episode_steps: 100
+    action_penalty: false
+    max_bc_steps: 3e4 #30_000 (as maniskill)
+    camera:
+        image_size: 128 # as maniskill
