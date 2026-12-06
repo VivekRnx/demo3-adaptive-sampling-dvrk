@@ -47,4 +47,18 @@ Run one simulator per process because the pinned upstream uses PyBullet's
 default connection. To integrate with DEMO³, adapt this interface to the
 trainer's batched tensors and reset/step conventions, then generate matching
 Peg Transfer demonstrations using the oracle. This setup provides the simulator
-side of that work. The trainer and replay sampler integration are future work.
+side of that work.
+
+## DEMO³ integration (branch `dvrk`)
+
+The trainer integration is done on branch `dvrk`. Task `surrol-peg-transfer-semi`
+(`demo3/envs/surrol.py`, `demo3/envs/tasks/surrol_stages.py`) runs SurRoL inside DEMO³'s
+conda env `demo3-dvrk` (a clone of `demo3` with SurRoL installed), not this venv.
+
+- Demos: `tools/make_surrol_demos.py`
+- Tests: `tests/test_surrol_peg_transfer.py`
+- Smoke test: `scripts/smoke_sampler_dvrk.sh`
+- Launch one run: `scripts/launch_dvrk.sh`
+- Run the arm series: `scripts/dvrk_queue.sh`
+- Plan and pre-registered metrics: `experiments/arms_dvrk/README.md`
+
