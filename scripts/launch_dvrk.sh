@@ -14,7 +14,7 @@ pgrep -f "demo3/train.py" > /dev/null && { echo "another demo3/train.py is runni
 mkdir -p "$RUN" && git -C "$REPO" rev-parse HEAD > "$RUN/commit.txt"
 
 # systemd-inhibit keeps the laptop awake; containers (RunPod) have no systemd
-INHIBIT=(); command -v systemd-inhibit > /dev/null && \
+INHIBIT=(); systemd-inhibit --what=idle true > /dev/null 2>&1 && \
   INHIBIT=(systemd-inhibit --what=sleep:idle:handle-lid-switch --why="DEMO3 dVRK training")
 setsid nohup "${INHIBIT[@]}" bash -c '
   source $HOME/miniforge3/etc/profile.d/conda.sh
