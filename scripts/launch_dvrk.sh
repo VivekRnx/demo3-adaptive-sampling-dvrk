@@ -13,7 +13,10 @@ export DEMOS=$HOME/Documents/demo3/demos/surrol/peg-transfer-rgb-25.pkl
 pgrep -f "demo3/train.py" > /dev/null && { echo "another demo3/train.py is running" >&2; exit 1; }
 mkdir -p "$RUN" && git -C "$REPO" rev-parse HEAD > "$RUN/commit.txt"
 
-setsid nohup systemd-inhibit --what=sleep:idle:handle-lid-switch --why="DEMO3 dVRK training" bash -c '
+# systemd-inhibit keeps the laptop awake; containers (RunPod) have no systemd
+INHIBIT=(); command -v systemd-inhibit > /dev/null && \
+  INHIBIT=(systemd-inhibit --what=sleep:idle:handle-lid-switch --why="DEMO3 dVRK training")
+setsid nohup "${INHIBIT[@]}" bash -c '
   source $HOME/miniforge3/etc/profile.d/conda.sh
   cd "$REPO" && source env.sh > /dev/null && conda activate demo3-dvrk
   nvidia-smi --query-gpu=timestamp,temperature.gpu,clocks.sm,memory.used,utilization.gpu \

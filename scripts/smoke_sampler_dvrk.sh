@@ -33,8 +33,9 @@ run() {  # run DIR args...  -> foreground training, sleep inhibited, EXIT line a
   local dir=$1; shift; mkdir -p "$dir"; git rev-parse HEAD > "$dir/commit.txt"
   echo "[$(date +%H:%M)] start $dir"
   set +e
-  systemd-inhibit --what=sleep:idle:handle-lid-switch --why="DEMO3 smoke" \
-    python -u demo3/train.py "${COMMON[@]}" "$@" hydra.run.dir=$dir > "$dir/train.log" 2>&1
+  local inh=(); command -v systemd-inhibit > /dev/null && \
+    inh=(systemd-inhibit --what=sleep:idle:handle-lid-switch --why="DEMO3 smoke")
+  "${inh[@]}" python -u demo3/train.py "${COMMON[@]}" "$@" hydra.run.dir=$dir > "$dir/train.log" 2>&1
   local rc=$?; set -e
   echo "EXIT $rc" >> "$dir/train.log"; echo "[$(date +%H:%M)] $dir: EXIT $rc"
 }

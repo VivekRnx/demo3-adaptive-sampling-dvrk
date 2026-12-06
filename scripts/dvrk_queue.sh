@@ -4,15 +4,18 @@
 # "pretrain ... BC_L" line within 5 min (cold-GPU stall); if missing, SIGTERM, rename the dir
 # to *_stalled<k> and relaunch (at most 2 retries). Stops the series if a run's EXIT is not 0.
 # Usage: setsid nohup bash scripts/dvrk_queue.sh > ~/Documents/demo3/runs/dvrk_queue.log 2>&1 &
+# Env: SEEDS (default "1 2 3 4 5"), SAMPLERS (default "uniform fixed"), LABEL (machine label in the
+#      run names, default vivek), e.g. one pod per seed: SEEDS=3 LABEL=runpod bash scripts/dvrk_queue.sh
 set -u
 RUNS=$HOME/Documents/demo3/runs
-LAUNCH=$HOME/Documents/demo3/dvrk/scripts/launch_dvrk.sh
+LAUNCH=$(cd "$(dirname "$0")" && pwd)/launch_dvrk.sh
+SEEDS=${SEEDS:-1 2 3 4 5}; SAMPLERS=${SAMPLERS:-uniform fixed}; LABEL=${LABEL:-vivek}
 log() { echo "[$(date '+%F %T')] $*"; }
 wait_idle() { while pgrep -f "python -u demo3/train.py" > /dev/null; do sleep 60; done; }
 
-for seed in 1 2 3 4 5; do
-  for s in uniform fixed; do
-    name=dvrk_${s}_seed${seed}_vivek; dir=$RUNS/$name
+for seed in $SEEDS; do
+  for s in $SAMPLERS; do
+    name=dvrk_${s}_seed${seed}_${LABEL}; dir=$RUNS/$name
     wait_idle
     if [ -e "$dir" ]; then
       last=$(tail -1 "$dir/train.log" 2>/dev/null)
