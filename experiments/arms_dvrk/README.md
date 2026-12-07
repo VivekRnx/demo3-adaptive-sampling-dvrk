@@ -117,7 +117,8 @@ The commit hash of each run is in its `commit.txt`. Training code was the same e
 - `tools/inspect_surrol_rollouts.py` replays the 300k checkpoints of uniform seed 2 and fixed seed 4 (16 episodes each).
 - Once the block is lifted, the policy keeps holding it for 60–90 steps. Steps that move it closer to the goal and steps that move it away are about 50/50.
 - The scripted oracle carries the block straight to the goal in about 15 steps.
-- Over 32 episodes, the closest any policy brought the block to the goal while holding it was 1.7 sim-cm. Success needs < 2.5 sim-cm, and most episodes stay 6–40 sim-cm away.
+- Success needs the block within 2.5 sim-cm of the goal. In 31 of the 32 episodes, the held block stayed 5.7–40 sim-cm from the goal.
+  - In the other episode (uniform seed 2, episode 7), the held block passed 0.4 sim-cm from the goal, but the policy kept going and released it 5.8 sim-cm away.
 - Data: `results/dvrk/diagnosis/rollouts_*_summary.csv`. Videos are on the laptop at `runs/dvrk_inspect/`.
 
 **2. The learned stage-2 reward doesn't reward transport.**
