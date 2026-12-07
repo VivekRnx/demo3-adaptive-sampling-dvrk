@@ -132,6 +132,18 @@ The commit hash of each run is in its `commit.txt`. Training code was the same e
 - So D₂ is a saturated demo-versus-agent classifier. It pays for looking like a demo, never for getting closer to the goal. Stage 3 (placed) pays a further +1/3 per step, but the agent never reaches it on its own, so it never gets that signal.
 - The two samplers only change which demo rows are replayed, so neither one can fix this.
 
-**3. The goal is barely visible to the image agent, but that isn't the main cause.**
+**3. Given the goal position directly, the agent learns to carry the block and place it, but only late in training.**
 - The goal is marked by a red sphere, which shows up as about a 2-pixel dot in the 128 px image. That dot is the same red as the block, and the robot state doesn't include the goal.
-- A diagnostic run with `obs=state` (`dvrk_state_uniform_seed1_vivek`, laptop, uniform, seed 1, task unchanged) gets the goal and block positions directly. It still lifts in about 90% of episodes and places in about 3% (see the follow-up runs below).
+- A diagnostic run with `obs=state` (`dvrk_state_uniform_seed1_vivek`) gets the block and goal positions directly.
+  - It ran on the laptop with the uniform sampler, seed 1, and the same task, reward and trainer.
+  - It is one seed and was not pre-registered.
+- Training evals: success stays at 0–9% until about 240k, then reaches 19–34% between 246k and 286k, and 62.5% at 300k. Grasp and lift are near 100% from about 90k.
+- On 32 new episodes (seeds 7000–7031), the 250k checkpoint places the block in 1 of 32 and the 300k checkpoint in 10 of 32.
+- Its D₂ is as flat as in the image runs: +0.88 to +0.94 at every distance from the goal, with a correlation of +0.17.
+  - Data: `results/dvrk/followup/state_uniform_seed1_laptop/disc_on_demos_300k.csv`.
+  - So the transport it learns comes from the stage-3 reward of its own occasional successes, not from D₂.
+- Its failures are near misses:
+  - It carries the block over the goal and lets go 4–5 sim-cm away, where success needs < 2.5. The block comes to rest 2–4 sim-cm from the peg.
+  - It seldom picks the block up again after a miss.
+  - In contrast, the image agents usually get no closer than 6–40 sim-cm.
+- So, with D₂ flat in both, the difference between the image runs (no placement by 300k) and the state run is whether the agent can locate the goal. In the image, the goal is a 2-pixel dot the same color as the block.

@@ -1,0 +1,15 @@
+- task=surrol-peg-transfer-semi
+- obs=state
+- steps=300000
+- buffer_size=150000
+- n_demos=25
+- demo_path=/home/vrnc/Documents/demo3/demos/surrol/peg-transfer-state-25.pkl
+- use_learned_reward=true
+- eval_freq=5000
+- eval_episodes=32
+- save_freq=50000
+- log_in_run_dir=true
+- seed=1
+- save_csv=true
+- sampler=uniform
+- exp_name=dvrk_state_uniform_seed1_vivek
