@@ -37,9 +37,11 @@ def main():
     ap.add_argument("--image-size", type=int, default=128)
     ap.add_argument("--seed0", type=int, default=100000)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--goal-stage", action="store_true", help="4-stage labels (task surrol-peg-transfer-semi4)")
     a = ap.parse_args()
 
-    env = SurrolPegTransfer(obs=a.obs, image_size=a.image_size, horizon=a.horizon)
+    env = SurrolPegTransfer(obs=a.obs, image_size=a.image_size, horizon=a.horizon,
+                            goal_stage=a.goal_stage)
     nan_act = torch.full(env.action_space.shape, float("nan"))
     trajs, tried, seed = [], 0, a.seed0
     while len(trajs) < a.n:
@@ -58,8 +60,8 @@ def main():
         tried += 1
         labels = [int(x) for x in tr["rewards"][1:]]
         ok = bool(info["success"])
-        print(f"seed {seed}: success={ok} first(1,2,3)="
-              f"{[labels.index(s) + 1 if s in labels else None for s in (1, 2, 3)]}", flush=True)
+        print(f"seed {seed}: success={ok} first(1..{env.n_stages})="
+              f"{[labels.index(s) + 1 if s in labels else None for s in range(1, env.n_stages + 1)]}", flush=True)
         if ok:
             tr["seed"] = seed
             trajs.append(tr)
@@ -69,7 +71,7 @@ def main():
     rows = Counter(int(x) for t in trajs for x in t["rewards"][1:])
     tot = sum(rows.values())
     print(f"kept {len(trajs)}/{tried} episodes; label share of rows "
-          + " ".join(f"{s}:{100 * rows[s] / tot:.1f}%" for s in range(4)))
+          + " ".join(f"{s}:{100 * rows[s] / tot:.1f}%" for s in range(env.n_stages + 1)))
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     with open(a.out, "wb") as f:
         pickle.dump(trajs, f, protocol=pickle.HIGHEST_PROTOCOL)

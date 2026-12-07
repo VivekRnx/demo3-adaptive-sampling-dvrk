@@ -16,6 +16,13 @@ Observations:
               "rgb_base": 3 x S x S uint8 image of SurRoL's fixed camera}
   obs=state: SurRoL's observation vector + desired goal (22 floats)
 info: success, is_grasped, is_lifted (bool flags, counted by the trainer).
+
+goal_stage=True (task surrol-peg-transfer-semi4) inserts a transport waypoint, n_stages = 4:
+  0 not grasping, 1 grasping, 2 grasped + lifted,
+  3 grasped + lifted + block within OVER_GOAL_XY of the goal peg horizontally (2x the success
+    tolerance), 4 success (as stage 3 above).
+Added after the 3-stage arms (2026-12-07): there the learned stage-2 reward was flat in the
+distance to the goal (tools/analyze_dvrk_disc.py), so nothing rewarded carrying the block.
 """
 import gymnasium as gym
 import numpy as np
@@ -26,7 +33,9 @@ class SurrolPegTransfer(gym.Env):
     reward_mode = "semi_sparse"
     metadata = {"render_modes": ["rgb_array"]}
 
-    def __init__(self, obs="rgb", image_size=128, horizon=100, seed=None):
+    OVER_GOAL_XY = 2 * 5e-3 * 5  # 2x PegTransfer's horizontal success tolerance (SCALING = 5)
+
+    def __init__(self, obs="rgb", image_size=128, horizon=100, seed=None, goal_stage=False):
         import cv2
         from surrol.tasks.peg_transfer import PegTransfer
 
@@ -52,6 +61,9 @@ class SurrolPegTransfer(gym.Env):
             self.observation_space = gym.spaces.Box(-np.inf, np.inf, (size,), np.float32)
         self._np_random, _ = gym.utils.seeding.np_random(seed)
         self._raw_obs = None
+        self._goal_stage = goal_stage
+        if goal_stage:
+            self.n_stages = 4
 
     # ------------------------------------------------------------------ helpers
     def _format_obs(self, obs):
@@ -103,7 +115,12 @@ class SurrolPegTransfer(gym.Env):
             > self._initial_height + 0.01 * self._task.SCALING
         )
         success = bool(sinfo["is_success"]) and self._grasped_once and not grasped
-        stage = 3 if success else 2 if (grasped and lifted) else int(grasped)
+        if self._goal_stage:
+            over = bool(np.linalg.norm(self._raw_obs["achieved_goal"][:2] - self._raw_obs["desired_goal"][:2])
+                        < self.OVER_GOAL_XY)
+            stage = 4 if success else 3 if (grasped and lifted and over) else 2 if (grasped and lifted) else int(grasped)
+        else:
+            stage = 3 if success else 2 if (grasped and lifted) else int(grasped)
         info = dict(success=success, is_grasped=bool(grasped), is_lifted=bool(grasped and lifted))
         truncated = self._t >= self.max_episode_steps
         return self._format_obs(self._raw_obs), float(stage), False, truncated, info
