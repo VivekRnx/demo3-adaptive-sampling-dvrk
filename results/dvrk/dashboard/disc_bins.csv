@@ -39,6 +39,9 @@ rgb fixed seed 5,0-5,0,82,1.0
 rgb fixed seed 5,5-15,5,72,0.999
 rgb fixed seed 5,15-30,15,126,0.998
 rgb fixed seed 5,30-100,30,88,1.0
+state 4-stage seed 1,5-15,5,72,0.965
+state 4-stage seed 1,15-30,15,126,0.91
+state 4-stage seed 1,30-100,30,88,0.981
 state 3-stage seed 1,0-5,0,82,0.907
 state 3-stage seed 1,5-15,5,72,0.881
 state 3-stage seed 1,15-30,15,126,0.936

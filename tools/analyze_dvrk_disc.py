@@ -37,14 +37,16 @@ def main():
     agent, _ = load_agent(a.run, a.step)
     cfg = agent.cfg
     obs_mode = cfg.obs
-    disc = Discriminator(SimpleNamespace(unwrapped=SimpleNamespace(n_stages=3)), cfg.discriminator,
+    ns = 4 if cfg.task.endswith("semi4") else 3
+    pre = "peg-transfer4" if ns == 4 else "peg-transfer"
+    disc = Discriminator(SimpleNamespace(unwrapped=SimpleNamespace(n_stages=ns)), cfg.discriminator,
                          state_shape=(cfg.latent_dim,))
     sd = torch.load(Path(a.run) / "models" / f"disc_{a.step}.pt")["discriminator"]
     disc.load_state_dict(sd)
     disc.eval()
 
-    state = pickle.load(open(DEMOS / "peg-transfer-state-25.pkl", "rb"))
-    other = pickle.load(open(DEMOS / f"peg-transfer-{obs_mode}-25.pkl", "rb")) if obs_mode == "rgb" else state
+    state = pickle.load(open(DEMOS / f"{pre}-state-25.pkl", "rb"))
+    other = pickle.load(open(DEMOS / f"{pre}-{obs_mode}-25.pkl", "rb")) if obs_mode == "rgb" else state
     by_seed = {t["seed"]: t for t in other}
     rows = []
     for ts in state:
@@ -58,22 +60,22 @@ def main():
             obs = torch.stack(to["next_observations"]).float()
         with torch.no_grad():
             z = agent.model.encode(obs.to(agent.device), None)
-            d = torch.cat([torch.tanh(disc(z, i)) for i in range(3)], dim=-1).cpu().numpy()
+            d = torch.cat([torch.tanh(disc(z, i)) for i in range(ns)], dim=-1).cpu().numpy()
         for t in range(1, len(S)):  # row 0 is the reset row (no label)
             block, goal = S[t, 7:10], S[t, 19:22]
             rows.append(dict(seed=ts["seed"], t=t, stage=int(lab[t]),
                              xy=float(np.linalg.norm(block[:2] - goal[:2])), dz=float(block[2] - goal[2]),
-                             d0=d[t, 0], d1=d[t, 1], d2=d[t, 2]))
+                             **{f"d{i}": d[t, i] for i in range(ns)}))
     with open(Path(a.run) / "disc_on_demos.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
     print(f"run {Path(a.run).name}  step {a.step}  obs {obs_mode}")
-    for s in range(4):
+    for s in range(ns + 1):
         r = [x for x in rows if x["stage"] == s]
         if r:
-            print(f"  stage {s}: n={len(r):4d}  tanh(D0) {np.mean([x['d0'] for x in r]):+.2f}"
-                  f"  tanh(D1) {np.mean([x['d1'] for x in r]):+.2f}  tanh(D2) {np.mean([x['d2'] for x in r]):+.2f}")
+            print(f"  stage {s}: n={len(r):4d}" + "".join(
+                f"  tanh(D{i}) {np.mean([x[f'd{i}'] for x in r]):+.2f}" for i in range(ns)))
     r2 = [x for x in rows if x["stage"] == 2]
     xy, d2 = np.array([x["xy"] for x in r2]), np.array([x["d2"] for x in r2])
     print(f"  stage-2 rows: corr(tanh D2, xy to goal) = {np.corrcoef(xy, d2)[0, 1]:+.2f}"

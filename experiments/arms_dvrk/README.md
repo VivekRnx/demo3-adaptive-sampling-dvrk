@@ -148,3 +148,30 @@ The commit hash of each run is in its `commit.txt`. Training code was the same e
   - It seldom picks the block up again after a miss.
   - In contrast, the image agents usually get no closer than 6–40 sim-cm.
 - So, with D₂ flat in both, the difference between the image runs (no placement by 300k) and the state run is whether the agent can locate the goal. In the image, the goal is a 2-pixel dot the same color as the block.
+
+**4. A stage for "lifted above the goal" gives the reward a step toward the goal, and the agent then learns to place.**
+- Task `surrol-peg-transfer-semi4` (`demo3/envs/tasks/surrol_stages.py`, `goal_stage=True`) adds a stage between "lifted" and "placed":
+  - Grasped, lifted, and within 1 sim-cm of the goal horizontally.
+  - Success is still SurRoL's own check, so placement means the same as in the 3-stage task.
+- It uses the same 25 scripted demo episodes, relabelled with 4 stages (`peg-transfer4-*-25.pkl`).
+- In run `dvrk4_state_uniform_seed1_vivek`, D₂ is still flat (+0.91 to +0.98 at every distance). But reaching the new stage adds a whole stage step to the reward, so moving the block over the goal now pays.
+- This is one seed, with state input, and was not pre-registered.
+
+## Follow-up runs (not pre-registered; added after the results to find the cause)
+
+All follow-up runs used the laptop (RTX 5060), the uniform sampler, `obs=state` (22 numbers that include the block and goal positions), and the same trainer, demos and settings as the arm runs.
+
+Metrics are computed by `tools/dvrk_arms_report.py`'s `metrics()`. "Placed on new episodes" counts rollouts of the saved checkpoints on seeds 7000–7031 (`rollouts_*k_summary.csv`).
+
+| Run | Task | Steps to 50% | AUC | Best eval | Success at 300k (training eval) | Placed on new episodes at 200k / 250k / 300k |
+|---|---|---|---|---|---|---|
+| `followup/state_uniform_seed1_laptop` | 3-stage (unchanged) | > 300k | 6.0% | 62.5% | 62.5% | 0/32 · 1/32 · 10/32 |
+| `followup/semi4_state_uniform_seed1_laptop` | 4-stage (adds "above the goal") | 150k | 31.9% | 100% | 46.9% | 21/32 · 30/32 · 27/32 |
+
+- For comparison, the 10 image-based arm runs reach an AUC of 0.2–0.3% and never pass 50%.
+- With the 4-stage task, "lifted above the goal" is reached in about 97% of eval episodes from 75k on.
+- The training-eval success of the 4-stage run swings between evals (for example, 100% at 211k and 0% at 270k). Its checkpoints are steadier on new episodes.
+- Videos are on the laptop in `runs/dvrk_inspect/state4_uniform_s1_300k/` and `runs/dvrk_inspect/state_uniform_s1_300k/`.
+- Seed-2 runs of both tasks were queued on the laptop on the night of 2026-12-07 (`dvrk_state_uniform_seed2_vivek`, `dvrk4_state_uniform_seed2_vivek`).
+
+Not tested yet: the 4-stage task with image input, which is what the arms use. The goal is still about 2 pixels in the image, so the new stage may be harder to learn from pixels than from the state numbers.
