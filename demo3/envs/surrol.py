@@ -6,6 +6,8 @@ Tasks:
   surrol-peg-transfer-semi   Peg Transfer, semi-sparse stage reward 0..3 (envs/tasks/surrol_stages.py)
   surrol-peg-transfer-semi4  same, plus a stage for "lifted and above the goal peg" (reward 0..4)
   surrol-peg-transfer-semi4g semi4, and with obs=rgb the goal peg position is part of "state"
+  surrol-peg-transfer-simple4 semi4g in a simpler scene: one block, start + green goal peg only,
+                              close square camera (envs/tasks/surrol_stages.py)
 """
 import numpy as np
 import torch
@@ -18,6 +20,8 @@ SURROL_TASKS = {
     "surrol-peg-transfer-semi4": "peg_transfer",
     # semi4 + goal peg xyz in the rgb agent's "state" vector (2026-12-07)
     "surrol-peg-transfer-semi4g": "peg_transfer",
+    # semi4g, one block, two visible pegs, green goal peg, close camera (2026-12-07)
+    "surrol-peg-transfer-simple4": "peg_transfer",
 }
 
 
@@ -45,8 +49,9 @@ def _make_env(cfg):
         image_size=cfg.surrol.camera.image_size,
         horizon=cfg.surrol.max_episode_steps,
         seed=cfg.seed,
-        goal_stage=cfg.task.startswith("surrol-peg-transfer-semi4"),
-        goal_in_state=cfg.task == "surrol-peg-transfer-semi4g",
+        goal_stage=cfg.task.startswith(("surrol-peg-transfer-semi4", "surrol-peg-transfer-simple4")),
+        goal_in_state=cfg.task in ("surrol-peg-transfer-semi4g", "surrol-peg-transfer-simple4"),
+        simple_scene=cfg.task == "surrol-peg-transfer-simple4",
     )
 
 

@@ -138,6 +138,53 @@ def test_goal_in_state():
     check("semi4g demos == semi4 rgb demos + 3 goal floats (seeds, actions, labels, images)", same)
 
 
+def test_simple_scene():
+    """Task surrol-peg-transfer-simple4: one block, only the start and goal pegs visible and solid,
+    4 stages, goal xyz in "state", and 25 demos that each pass through stages 1..4 and end placed."""
+    import pybullet as p
+    from omegaconf import OmegaConf
+
+    from envs import make_env
+    from envs.tasks.surrol_stages import SurrolPegTransfer
+
+    cfg = OmegaConf.create(dict(
+        task="surrol-peg-transfer-simple4", obs="rgb", num_envs=2, seed=1, max_bc_steps="from-env",
+        surrol=dict(max_episode_steps=100, action_penalty=False, max_bc_steps=3e4,
+                    camera=dict(image_size=128))))
+    env = make_env(cfg)
+    obs = env.reset(seed=5)
+    o2, *_ = env.step(env.rand_act())
+    check("simple4: n_stages 4, state (2,10), rgb (2,3,128,128)",
+          env.unwrapped.n_stages == 4 and o2["state"].shape == (2, 10) and o2["rgb_base"].shape == (2, 3, 128, 128))
+    env.env.close()
+
+    e = SurrolPegTransfer(obs="rgb", goal_stage=True, goal_in_state=True, simple_scene=True)
+    e.reset(seed=100000)
+    t = e._task
+    board = t.obj_ids["fixed"][1]
+    keep = {int(t._pegs[0]), int(t._pegs[6])}
+    # a vertical ray onto each peg's top hits the board's peg link only where collision is kept
+    from surrol.utils.pybullet_utils import get_link_pose
+    solid = set()
+    for i in range(12):
+        x, y, z = get_link_pose(board, i)[0]
+        hit = p.rayTest((x, y, z + 0.5), (x, y, z - 0.05))[0]
+        if hit[0] == board and hit[1] == i:
+            solid.add(i)
+    img = e.render().astype(int)
+    green = int(((img[..., 1] > 150) & (img[..., 0] < 80) & (img[..., 2] < 100)).sum())
+    check("simple4: one block; only start + goal pegs solid; green goal peg in the image",
+          len(t._blocks) == 1 and solid == keep and green > 20, f"solid {solid} keep {keep} green px {green}")
+    e.close()
+
+    demo = pickle.load(open(f"{DEMO_DIR}/peg-transfer-simple4-rgb-25.pkl", "rb"))
+    ok = len(demo) == 25 and all(
+        {int(x) for x in t["rewards"][1:]} >= {1, 2, 3, 4} and int(t["rewards"][-1]) == 4
+        and bool(t["infos"][-1]["success"]) and t["next_observations"][0]["state"].shape == (10,)
+        for t in demo)
+    check("simple4 demos: 25, each reaches stages 1..4 and ends placed (label 4, success)", ok)
+
+
 if __name__ == "__main__":
     for d in ("state", "rgb"):
         test_demo_labels(_common.DEMOS[d])
@@ -150,6 +197,7 @@ if __name__ == "__main__":
     T.test_adaptive_and_warmup(buf)
     test_vector_env()
     test_goal_in_state()
+    test_simple_scene()
     n_fail = sum(not ok for _, ok in T.RESULTS)
     print(f"\n{len(T.RESULTS) - n_fail}/{len(T.RESULTS)} checks passed")
     sys.exit(1 if n_fail else 0)

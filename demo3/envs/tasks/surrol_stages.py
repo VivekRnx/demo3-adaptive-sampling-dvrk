@@ -29,9 +29,83 @@ distance to the goal (tools/analyze_dvrk_disc.py), so nothing rewarded carrying 
 goal_in_state (task surrol-peg-transfer-semi4g, 2026-12-07): with obs=rgb the 4-stage task did not
 learn to reach the goal in 120k steps (laptop seed 1), while obs=state (which holds the goal) did.
 The goal peg is ~2 px in the 128 px image, so the rgb agent gets its coordinates in "state".
+
+simple_scene (task surrol-peg-transfer-simple4, 2026-12-07): semi4g in a simpler, closer scene,
+following how ManiSkill's StackCube frames its camera (square native render, workspace fills the
+frame, a large coloured target):
+  - one block (no 3 blue distractors); only its start peg and the goal peg are visible and solid
+    (the other 10 pegs of the board are transparent and have no collision)
+  - the goal peg is green
+  - square camera centred on the board (distance 0.75, pitch -45, fov 60, rendered 256x256 and
+    downsampled to the image size) instead of SurRoL's 640x480 view squashed to a square
 """
 import gymnasium as gym
 import numpy as np
+
+
+def _simple_peg_transfer_cls():
+    """PegTransfer with one block, two visible pegs (start + green goal) and a close square camera.
+    Built lazily so that SurRoL is only imported inside the env process."""
+    import pybullet as p
+    from surrol.tasks.peg_transfer import PegTransfer
+    from surrol.utils.pybullet_utils import get_link_pose
+
+    class SimplePegTransfer(PegTransfer):
+        RENDER_SIZE = 256
+        GOAL_RGBA = (0.10, 0.80, 0.20, 1.0)
+
+        def _env_setup(self):
+            # PegTransfer._env_setup with num_blocks = 1 (same RNG calls up to the block yaw)
+            import os
+
+            from surrol.const import ASSET_DIR_PATH
+            from surrol.tasks.psm_env import PsmEnv
+
+            PsmEnv._env_setup(self)
+            self.has_object = True
+            ws = self.workspace_limits1
+            joints = self.psm1.inverse_kinematics(((ws[0][0], ws[1][1], ws[2][1]), (0.5, 0.5, -0.5, -0.5)),
+                                                  self.psm1.EEF_LINK_INDEX)
+            self.psm1.reset_joint(joints)
+            self.block_gripper = False
+            board = p.loadURDF(os.path.join(ASSET_DIR_PATH, "peg_board/peg_board.urdf"),
+                               np.array(self.POSE_BOARD[0]) * self.SCALING,
+                               p.getQuaternionFromEuler(self.POSE_BOARD[1]), globalScaling=self.SCALING)
+            self.obj_ids["fixed"].append(board)
+            self._pegs = np.arange(12)
+            np.random.shuffle(self._pegs[:6])
+            np.random.shuffle(self._pegs[6:12])
+            start = int(self._pegs[6])
+            pos, _ = get_link_pose(board, start)
+            yaw = (np.random.rand() - 0.5) * np.deg2rad(60)
+            block = p.loadURDF(os.path.join(ASSET_DIR_PATH, "block/block.urdf"),
+                               np.array(pos) + np.array([0, 0, 0.03]), p.getQuaternionFromEuler((0, 0, yaw)),
+                               useFixedBase=False, globalScaling=self.SCALING)
+            p.changeVisualShape(block, -1, rgbaColor=(255 / 255, 69 / 255, 58 / 255, 1))
+            self.obj_ids["rigid"].append(block)
+            self._blocks = np.array([block])
+            self.obj_id, self.obj_link1 = block, 1
+            goal_peg = int(self._pegs[0])
+            for i in range(12):
+                if i not in (start, goal_peg):
+                    p.changeVisualShape(board, i, rgbaColor=(0, 0, 0, 0))
+                    p.setCollisionFilterGroupMask(board, i, 0, 0)
+            p.changeVisualShape(board, goal_peg, rgbaColor=self.GOAL_RGBA)
+            c = np.array(self.POSE_BOARD[0]) * self.SCALING
+            self._view_matrix = p.computeViewMatrixFromYawPitchRoll(
+                cameraTargetPosition=(c[0] - 0.05, c[1], c[2] + 0.16), distance=0.75,
+                yaw=90, pitch=-45, roll=0, upAxisIndex=2)
+            self._proj_matrix = p.computeProjectionMatrixFOV(fov=60, aspect=1.0, nearVal=0.05, farVal=20.0)
+
+        def render(self, mode="rgb_array"):
+            self._render_callback(mode)
+            n = self.RENDER_SIZE
+            _, _, px, _, _ = p.getCameraImage(n, n, viewMatrix=self._view_matrix, projectionMatrix=self._proj_matrix,
+                                              shadow=1, lightDirection=(10, 0, 10),
+                                              renderer=p.ER_BULLET_HARDWARE_OPENGL)
+            return np.reshape(np.asarray(px, dtype=np.uint8), (n, n, 4))[..., :3]
+
+    return SimplePegTransfer
 
 
 class SurrolPegTransfer(gym.Env):
@@ -42,9 +116,12 @@ class SurrolPegTransfer(gym.Env):
     OVER_GOAL_XY = 2 * 5e-3 * 5  # 2x PegTransfer's horizontal success tolerance (SCALING = 5)
 
     def __init__(self, obs="rgb", image_size=128, horizon=100, seed=None, goal_stage=False,
-                 goal_in_state=False):
+                 goal_in_state=False, simple_scene=False):
         import cv2
         from surrol.tasks.peg_transfer import PegTransfer
+
+        if simple_scene:
+            PegTransfer = _simple_peg_transfer_cls()  # noqa: N806
 
         if obs not in {"rgb", "state"}:
             raise ValueError("obs must be rgb or state")

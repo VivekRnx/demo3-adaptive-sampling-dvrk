@@ -34,7 +34,7 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 XY_TOL, Z_TOL = 5e-3 * 5, 4e-3 * 5  # PegTransfer._is_success with SCALING = 5
 
 
-def make_env(gui, seed, obs="rgb", goal_stage=False, goal_in_state=False):
+def make_env(gui, seed, obs="rgb", goal_stage=False, goal_in_state=False, simple_scene=False):
     import surrol.tasks.psm_env as psm_env
     from envs.tasks.surrol_stages import SurrolPegTransfer
 
@@ -43,12 +43,12 @@ def make_env(gui, seed, obs="rgb", goal_stage=False, goal_in_state=False):
         psm_env.PsmEnv.__init__ = lambda self, render_mode=None: orig(self, render_mode="human")
         try:
             env = SurrolPegTransfer(obs=obs, image_size=128, horizon=100, seed=seed, goal_stage=goal_stage,
-                                    goal_in_state=goal_in_state)
+                                    goal_in_state=goal_in_state, simple_scene=simple_scene)
         finally:
             psm_env.PsmEnv.__init__ = orig
     else:
         env = SurrolPegTransfer(obs=obs, image_size=128, horizon=100, seed=seed, goal_stage=goal_stage,
-                                    goal_in_state=goal_in_state)
+                                    goal_in_state=goal_in_state, simple_scene=simple_scene)
     return env
 
 
@@ -68,11 +68,11 @@ def load_agent(run, step):
     cfg = parse_cfg(cfg)
     # set after parsing, as train.py's make_env does (obs_shape must stay a plain dict)
     cfg.obs_shape = ({"state": (22,)} if cfg.obs == "state"
-                     else {"state": (10 if cfg.task.endswith("semi4g") else 7,), "rgb_base": (3, 128, 128)})
+                     else {"state": (10 if cfg.task.endswith(("semi4g", "simple4")) else 7,), "rgb_base": (3, 128, 128)})
     cfg.action_dim = 5
     cfg.episode_length = 100
     cfg.seed_steps = 500
-    cfg.n_stages = 4 if "semi4" in cfg.task else 3
+    cfg.n_stages = 4 if cfg.task.endswith(("semi4", "semi4g", "simple4")) else 3
     agent = TDMPC2(cfg)
     agent.load(str(Path(run) / "models" / f"agent_{step}.pt"))
     agent.model.eval()
@@ -134,8 +134,9 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     agent, torch = (None, None) if a.oracle else load_agent(a.run, a.step)
     obs_mode = agent.cfg.obs if agent else "rgb"
-    goal_stage = bool(agent) and "semi4" in agent.cfg.task
-    env = make_env(a.gui, a.seed, obs_mode, goal_stage, bool(agent) and agent.cfg.task.endswith("semi4g"))
+    goal_stage = bool(agent) and agent.cfg.task.endswith(("semi4", "semi4g", "simple4"))
+    task = agent.cfg.task if agent else ""
+    env = make_env(a.gui, a.seed, obs_mode, goal_stage, task.endswith(("semi4g", "simple4")), task.endswith("simple4"))
     top = 4 if goal_stage else 3
     if a.video:
         import imageio
