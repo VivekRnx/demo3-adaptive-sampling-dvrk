@@ -166,8 +166,10 @@ Metrics are computed by `tools/dvrk_arms_report.py`'s `metrics()`. "Placed on ne
 | Run | Task | Steps to 50% | AUC | Best eval | Success at 300k (training eval) | Placed on new episodes at 200k / 250k / 300k |
 |---|---|---|---|---|---|---|
 | `followup/state_uniform_seed1_laptop` | 3-stage (unchanged) | > 300k | 6.0% | 62.5% | 62.5% | 0/32 · 1/32 · 10/32 |
+| `followup/state_uniform_seed2_laptop` | 3-stage (unchanged) | > 300k | 6.2% | 56.2% | 9.4% | 1/32 · 9/32 · 9/32 |
 | `followup/semi4_state_uniform_seed1_laptop` | 4-stage (adds "above the goal") | 150k | 31.9% | 100% | 46.9% | 21/32 · 30/32 · 27/32 |
 
+- Seed 2's D₂ on the demos' lifted states is slightly lower near the goal (+0.73 within 5 sim-cm) than far from it (+0.91 beyond 30), with a correlation of +0.39. So it points away from the goal, if anywhere.
 - For comparison, the 10 image-based arm runs reach an AUC of 0.2–0.3% and never pass 50%.
 - With the 4-stage task, "lifted above the goal" is reached in about 97% of eval episodes from 75k on.
 - The training-eval success of the 4-stage run swings between evals (for example, 100% at 211k and 0% at 270k). Its checkpoints are steadier on new episodes.

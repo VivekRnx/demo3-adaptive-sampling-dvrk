@@ -46,3 +46,7 @@ state 3-stage seed 1,0-5,0,82,0.907
 state 3-stage seed 1,5-15,5,72,0.881
 state 3-stage seed 1,15-30,15,126,0.936
 state 3-stage seed 1,30-100,30,88,0.93
+state 3-stage seed 2,0-5,0,82,0.732
+state 3-stage seed 2,5-15,5,72,0.838
+state 3-stage seed 2,15-30,15,126,0.842
+state 3-stage seed 2,30-100,30,88,0.912
