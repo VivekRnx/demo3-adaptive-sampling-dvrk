@@ -5,6 +5,7 @@ SurRoL uses PyBullet's default connection, so the envs run in an AsyncVectorEnv.
 Tasks:
   surrol-peg-transfer-semi   Peg Transfer, semi-sparse stage reward 0..3 (envs/tasks/surrol_stages.py)
   surrol-peg-transfer-semi4  same, plus a stage for "lifted and above the goal peg" (reward 0..4)
+  surrol-peg-transfer-semi4g semi4, and with obs=rgb the goal peg position is part of "state"
 """
 import numpy as np
 import torch
@@ -15,6 +16,8 @@ SURROL_TASKS = {
     "surrol-peg-transfer-semi": "peg_transfer",
     # 4 stages: adds "lifted and above the goal peg" before success (diagnostic, 2026-12-07)
     "surrol-peg-transfer-semi4": "peg_transfer",
+    # semi4 + goal peg xyz in the rgb agent's "state" vector (2026-12-07)
+    "surrol-peg-transfer-semi4g": "peg_transfer",
 }
 
 
@@ -42,7 +45,8 @@ def _make_env(cfg):
         image_size=cfg.surrol.camera.image_size,
         horizon=cfg.surrol.max_episode_steps,
         seed=cfg.seed,
-        goal_stage=cfg.task == "surrol-peg-transfer-semi4",
+        goal_stage=cfg.task.startswith("surrol-peg-transfer-semi4"),
+        goal_in_state=cfg.task == "surrol-peg-transfer-semi4g",
     )
 
 

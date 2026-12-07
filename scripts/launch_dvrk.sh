@@ -2,7 +2,7 @@
 # Launch one 300k sampler-arm run on the SurRoL dVRK Peg Transfer task (detached, sleep inhibited).
 # Same command as the ManiSkill arms (RUN_BASELINE_SEEDS.md §8 + sampler=...), with the task,
 # demos and conda env swapped; ManiSkill's ik_solver override does not apply.
-# Usage: SEED=<n> SAMPLER=<uniform|fixed> [OBS=rgb|state] [TASK=surrol-peg-transfer-semi|surrol-peg-transfer-semi4] bash scripts/launch_dvrk.sh <run-name> <steps> [extra hydra args]
+# Usage: SEED=<n> SAMPLER=<uniform|fixed> [OBS=rgb|state] [TASK=surrol-peg-transfer-semi|surrol-peg-transfer-semi4|surrol-peg-transfer-semi4g] bash scripts/launch_dvrk.sh <run-name> <steps> [extra hydra args]
 # OBS defaults to rgb (the arm runs); OBS=state is for diagnostics (goal position in the observation).
 set -euo pipefail
 export NAME=$1 STEPS=$2 SEED=${SEED:?set SEED} SAMPLER=${SAMPLER:?set SAMPLER} OBS=${OBS:-rgb} TASK=${TASK:-surrol-peg-transfer-semi}; shift 2

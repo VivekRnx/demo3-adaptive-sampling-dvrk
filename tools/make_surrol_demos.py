@@ -38,10 +38,12 @@ def main():
     ap.add_argument("--seed0", type=int, default=100000)
     ap.add_argument("--out", required=True)
     ap.add_argument("--goal-stage", action="store_true", help="4-stage labels (task surrol-peg-transfer-semi4)")
+    ap.add_argument("--goal-in-state", action="store_true",
+                    help="rgb: goal peg xyz in the state vector (task surrol-peg-transfer-semi4g)")
     a = ap.parse_args()
 
     env = SurrolPegTransfer(obs=a.obs, image_size=a.image_size, horizon=a.horizon,
-                            goal_stage=a.goal_stage)
+                            goal_stage=a.goal_stage, goal_in_state=a.goal_in_state)
     nan_act = torch.full(env.action_space.shape, float("nan"))
     trajs, tried, seed = [], 0, a.seed0
     while len(trajs) < a.n:

@@ -37,8 +37,8 @@ def main():
     agent, _ = load_agent(a.run, a.step)
     cfg = agent.cfg
     obs_mode = cfg.obs
-    ns = 4 if cfg.task.endswith("semi4") else 3
-    pre = "peg-transfer4" if ns == 4 else "peg-transfer"
+    ns = 4 if "semi4" in cfg.task else 3
+    pre = "peg-transfer" + cfg.task.removeprefix("surrol-peg-transfer-semi")
     disc = Discriminator(SimpleNamespace(unwrapped=SimpleNamespace(n_stages=ns)), cfg.discriminator,
                          state_shape=(cfg.latent_dim,))
     sd = torch.load(Path(a.run) / "models" / f"disc_{a.step}.pt")["discriminator"]

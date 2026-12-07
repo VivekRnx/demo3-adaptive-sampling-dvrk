@@ -14,6 +14,8 @@ The label describes the current state; it can go down (e.g. a dropped block -> 0
 Observations:
   obs=rgb:   {"state": tip position, tip orientation (euler), jaw angle (7 floats),
               "rgb_base": 3 x S x S uint8 image of SurRoL's fixed camera}
+              goal_in_state=True (task surrol-peg-transfer-semi4g): "state" also holds the goal
+              peg position (desired_goal, 3 floats) -> 10 floats
   obs=state: SurRoL's observation vector + desired goal (22 floats)
 info: success, is_grasped, is_lifted (bool flags, counted by the trainer).
 
@@ -23,6 +25,10 @@ goal_stage=True (task surrol-peg-transfer-semi4) inserts a transport waypoint, n
     tolerance), 4 success (as stage 3 above).
 Added after the 3-stage arms (2026-12-07): there the learned stage-2 reward was flat in the
 distance to the goal (tools/analyze_dvrk_disc.py), so nothing rewarded carrying the block.
+
+goal_in_state (task surrol-peg-transfer-semi4g, 2026-12-07): with obs=rgb the 4-stage task did not
+learn to reach the goal in 120k steps (laptop seed 1), while obs=state (which holds the goal) did.
+The goal peg is ~2 px in the 128 px image, so the rgb agent gets its coordinates in "state".
 """
 import gymnasium as gym
 import numpy as np
@@ -35,7 +41,8 @@ class SurrolPegTransfer(gym.Env):
 
     OVER_GOAL_XY = 2 * 5e-3 * 5  # 2x PegTransfer's horizontal success tolerance (SCALING = 5)
 
-    def __init__(self, obs="rgb", image_size=128, horizon=100, seed=None, goal_stage=False):
+    def __init__(self, obs="rgb", image_size=128, horizon=100, seed=None, goal_stage=False,
+                 goal_in_state=False):
         import cv2
         from surrol.tasks.peg_transfer import PegTransfer
 
@@ -48,10 +55,11 @@ class SurrolPegTransfer(gym.Env):
         self._image_size = image_size
         self.max_episode_steps = horizon
         self.action_space = gym.spaces.Box(-1, 1, (self._task.action_size,), np.float32)
+        self._goal_in_state = goal_in_state
         if obs == "rgb":
             self.observation_space = gym.spaces.Dict(
                 {
-                    "state": gym.spaces.Box(-np.inf, np.inf, (7,), np.float32),
+                    "state": gym.spaces.Box(-np.inf, np.inf, (10 if goal_in_state else 7,), np.float32),
                     "rgb_base": gym.spaces.Box(0, 255, (3, image_size, image_size), np.uint8),
                 }
             )
@@ -73,8 +81,11 @@ class SurrolPegTransfer(gym.Env):
             self.render(), (self._image_size, self._image_size),
             interpolation=self._cv2.INTER_AREA,
         )
+        state = obs["observation"][:7]
+        if self._goal_in_state:
+            state = np.concatenate((state, obs["desired_goal"]))
         return {
-            "state": obs["observation"][:7].astype(np.float32),
+            "state": state.astype(np.float32),
             "rgb_base": np.ascontiguousarray(frame.transpose(2, 0, 1)),
         }
 

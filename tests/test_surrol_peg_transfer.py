@@ -103,6 +103,41 @@ def test_vector_env():
           lab == [int(x) for x in tr["rewards"][1:]] and inf["success"])
 
 
+def test_goal_in_state():
+    """Task surrol-peg-transfer-semi4g: rgb "state" = the 7 robot floats + goal peg xyz, and its demos
+    equal the semi4 rgb demos except for those 3 floats (same seeds, actions, labels, images)."""
+    from omegaconf import OmegaConf
+
+    from envs import make_env
+
+    cfg = OmegaConf.create(dict(
+        task="surrol-peg-transfer-semi4g", obs="rgb", num_envs=2, seed=1, max_bc_steps="from-env",
+        surrol=dict(max_episode_steps=100, action_penalty=False, max_bc_steps=3e4,
+                    camera=dict(image_size=128))))
+    env = make_env(cfg)
+    obs = env.reset(seed=5)
+    o2, *_ = env.step(env.rand_act())
+    goal = env.unwrapped.env.get_attr("_raw_obs")  # unwrapped = SurrolVectorized, .env = AsyncVectorEnv
+    check("semi4g: n_stages 4, obs_shape state (10,), step state (2,10)",
+          env.unwrapped.n_stages == 4 and cfg.obs_shape["state"] == (10,) and o2["state"].shape == (2, 10))
+    check("semi4g: state[7:] is the goal and stays fixed within the episode",
+          torch.equal(obs["state"][:, 7:], o2["state"][:, 7:])
+          and np.allclose(o2["state"][:, 7:].numpy(), [g["desired_goal"] for g in goal]))
+    env.env.close()
+
+    new = pickle.load(open(f"{DEMO_DIR}/peg-transfer4g-rgb-25.pkl", "rb"))
+    old = pickle.load(open(f"{DEMO_DIR}/peg-transfer4-rgb-25.pkl", "rb"))
+    same = len(new) == len(old) == 25 and all(
+        a["seed"] == b["seed"]
+        and torch.equal(torch.stack(a["rewards"][1:]), torch.stack(b["rewards"][1:]))
+        and torch.equal(torch.stack(a["actions"][1:]), torch.stack(b["actions"][1:]))
+        and all(torch.equal(x["state"][:7], y["state"]) and torch.equal(x["rgb_base"], y["rgb_base"])
+                and x["state"].shape == (10,)
+                for x, y in zip(a["next_observations"], b["next_observations"]))
+        for a, b in zip(new, old))
+    check("semi4g demos == semi4 rgb demos + 3 goal floats (seeds, actions, labels, images)", same)
+
+
 if __name__ == "__main__":
     for d in ("state", "rgb"):
         test_demo_labels(_common.DEMOS[d])
@@ -114,6 +149,7 @@ if __name__ == "__main__":
     T.test_natural_equivalence()
     T.test_adaptive_and_warmup(buf)
     test_vector_env()
+    test_goal_in_state()
     n_fail = sum(not ok for _, ok in T.RESULTS)
     print(f"\n{len(T.RESULTS) - n_fail}/{len(T.RESULTS)} checks passed")
     sys.exit(1 if n_fail else 0)
