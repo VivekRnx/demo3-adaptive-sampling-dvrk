@@ -34,7 +34,7 @@ os.environ.setdefault("MUJOCO_GL", "egl")
 XY_TOL, Z_TOL = 5e-3 * 5, 4e-3 * 5  # PegTransfer._is_success with SCALING = 5
 
 
-def make_env(gui, seed):
+def make_env(gui, seed, obs="rgb", goal_stage=False):
     import surrol.tasks.psm_env as psm_env
     from envs.tasks.surrol_stages import SurrolPegTransfer
 
@@ -42,11 +42,11 @@ def make_env(gui, seed):
         orig = psm_env.PsmEnv.__init__
         psm_env.PsmEnv.__init__ = lambda self, render_mode=None: orig(self, render_mode="human")
         try:
-            env = SurrolPegTransfer(obs="rgb", image_size=128, horizon=100, seed=seed)
+            env = SurrolPegTransfer(obs=obs, image_size=128, horizon=100, seed=seed, goal_stage=goal_stage)
         finally:
             psm_env.PsmEnv.__init__ = orig
     else:
-        env = SurrolPegTransfer(obs="rgb", image_size=128, horizon=100, seed=seed)
+        env = SurrolPegTransfer(obs=obs, image_size=128, horizon=100, seed=seed, goal_stage=goal_stage)
     return env
 
 
@@ -56,7 +56,8 @@ def load_agent(run, step):
     from common.parser import parse_cfg
     from tdmpc2 import TDMPC2
 
-    cfg = OmegaConf.load(Path(run) / "config.yaml")
+    c = Path(run) / "config.yaml"
+    cfg = OmegaConf.load(c if c.exists() else Path(run) / ".hydra" / "config.yaml")  # run still going
     cfg.num_envs = 1
     cfg.compile = False
     cfg.log_in_run_dir = False  # parse_cfg would ask Hydra for the run dir; nothing is written
@@ -64,11 +65,12 @@ def load_agent(run, step):
     hydra.utils.get_original_cwd = lambda: str(run)
     cfg = parse_cfg(cfg)
     # set after parsing, as train.py's make_env does (obs_shape must stay a plain dict)
-    cfg.obs_shape = {"state": (7,), "rgb_base": (3, 128, 128)}
+    cfg.obs_shape = ({"state": (22,)} if cfg.obs == "state"
+                     else {"state": (7,), "rgb_base": (3, 128, 128)})
     cfg.action_dim = 5
     cfg.episode_length = 100
     cfg.seed_steps = 500
-    cfg.n_stages = 3
+    cfg.n_stages = 4 if cfg.task.endswith("semi4") else 3
     agent = TDMPC2(cfg)
     agent.load(str(Path(run) / "models" / f"agent_{step}.pt"))
     agent.model.eval()
@@ -78,6 +80,8 @@ def load_agent(run, step):
 def to_agent_obs(obs, torch):
     from tensordict.tensordict import TensorDict
 
+    if not isinstance(obs, dict):  # obs=state: one 22-float vector
+        return torch.from_numpy(obs)[None]
     return TensorDict(
         {"state": torch.from_numpy(obs["state"])[None],
          "rgb_base": torch.from_numpy(obs["rgb_base"])[None]},
@@ -89,6 +93,8 @@ def overlay(frame, agent_view, lines):
     import cv2
 
     f = frame.copy()
+    if agent_view is None:
+        agent_view = np.zeros((3, 128, 128), np.uint8)
     inset = cv2.resize(agent_view.transpose(1, 2, 0), (160, 160), interpolation=cv2.INTER_NEAREST)
     f[-170:-10, -170:-10] = inset
     cv2.rectangle(f, (f.shape[1] - 171, f.shape[0] - 171), (f.shape[1] - 9, f.shape[0] - 9), (255, 255, 255), 1)
@@ -102,6 +108,8 @@ def overlay(frame, agent_view, lines):
 
 
 STAGE_NAMES = {0: "0 not grasping", 1: "1 grasping", 2: "2 grasped + lifted", 3: "3 PLACED (success)"}
+STAGE_NAMES4 = {0: "0 not grasping", 1: "1 grasping", 2: "2 grasped + lifted", 3: "3 lifted above goal peg",
+                4: "4 PLACED (success)"}
 
 
 def main():
@@ -123,7 +131,10 @@ def main():
                          else Path.home() / "Documents/demo3/runs/inspect_oracle"))
     out.mkdir(parents=True, exist_ok=True)
     agent, torch = (None, None) if a.oracle else load_agent(a.run, a.step)
-    env = make_env(a.gui, a.seed)
+    obs_mode = agent.cfg.obs if agent else "rgb"
+    goal_stage = bool(agent) and agent.cfg.task.endswith("semi4")
+    env = make_env(a.gui, a.seed, obs_mode, goal_stage)
+    top = 4 if goal_stage else 3
     if a.video:
         import imageio
 
@@ -167,13 +178,13 @@ def main():
                 lines = [
                     (name.replace("dvrk_", "").replace("_runpod", ""), (255, 255, 255)),
                     (f"episode {ep} (seed {seed})   t = {t + 1}/100", (255, 255, 255)),
-                    (f"stage {STAGE_NAMES[int(stage)]}", (255, 255, 0)),
+                    (f"stage {(STAGE_NAMES4 if goal_stage else STAGE_NAMES)[int(stage)]}", (255, 255, 0)),
                     (f"jaw cmd {act[4]:+.2f} ({'close' if act[4] < 0 else 'open'})  grasped={grasp}", (255, 255, 255)),
                     (f"block-goal xy {100 * xy:5.1f} sim-cm (need < {100 * XY_TOL:.1f})", ok(xy < XY_TOL)),
                     (f"block-goal dz {100 * dz:+5.1f} sim-cm (need |dz| < {100 * Z_TOL:.1f})", ok(abs(dz) < Z_TOL)),
                 ]
                 if a.video:
-                    frames.append(overlay(env.render(), obs["rgb_base"], lines))
+                    frames.append(overlay(env.render(), obs["rgb_base"] if isinstance(obs, dict) else None, lines))
                 if a.gui:
                     time.sleep(1.0 / a.fps)
             if trunc:
@@ -181,7 +192,7 @@ def main():
         rel = min(releases, key=lambda r: r[1]) if releases else None
         summary.append(dict(
             source=name, episode=ep, seed=seed, max_stage=best["max_stage"],
-            success_at_end=int(stage == 3),
+            success_at_end=int(stage == top),
             min_xy_any_cm=round(100 * best["xy"], 1),
             min_xy_while_grasped_cm=round(100 * best["min_xy_grasped"], 1) if np.isfinite(best["min_xy_grasped"]) else "",
             n_releases=len(releases),
