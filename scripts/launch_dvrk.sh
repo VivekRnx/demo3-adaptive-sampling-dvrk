@@ -2,13 +2,14 @@
 # Launch one 300k sampler-arm run on the SurRoL dVRK Peg Transfer task (detached, sleep inhibited).
 # Same command as the ManiSkill arms (RUN_BASELINE_SEEDS.md §8 + sampler=...), with the task,
 # demos and conda env swapped; ManiSkill's ik_solver override does not apply.
-# Usage: SEED=<n> SAMPLER=<uniform|fixed> bash scripts/launch_dvrk.sh <run-name> <steps> [extra hydra args]
+# Usage: SEED=<n> SAMPLER=<uniform|fixed> [OBS=rgb|state] bash scripts/launch_dvrk.sh <run-name> <steps> [extra hydra args]
+# OBS defaults to rgb (the arm runs); OBS=state is for diagnostics (goal position in the observation).
 set -euo pipefail
-export NAME=$1 STEPS=$2 SEED=${SEED:?set SEED} SAMPLER=${SAMPLER:?set SAMPLER}; shift 2
+export NAME=$1 STEPS=$2 SEED=${SEED:?set SEED} SAMPLER=${SAMPLER:?set SAMPLER} OBS=${OBS:-rgb}; shift 2
 export EXTRA="$*"
 export REPO=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
 export RUN=$HOME/Documents/demo3/runs/$NAME
-export DEMOS=$HOME/Documents/demo3/demos/surrol/peg-transfer-rgb-25.pkl
+export DEMOS=$HOME/Documents/demo3/demos/surrol/peg-transfer-$OBS-25.pkl
 [ -e "$RUN/train.log" ] && { echo "refusing to overwrite $RUN" >&2; exit 1; }
 pgrep -f "demo3/train.py" > /dev/null && { echo "another demo3/train.py is running" >&2; exit 1; }
 mkdir -p "$RUN" && git -C "$REPO" rev-parse HEAD > "$RUN/commit.txt"
@@ -23,7 +24,7 @@ setsid nohup "${INHIBIT[@]}" bash -c '
     --format=csv -l 60 > "$RUN/gpu_temp.csv" &
   GPU_LOG=$!
   /usr/bin/time -v python -u demo3/train.py \
-    task=surrol-peg-transfer-semi obs=rgb steps=$STEPS buffer_size=150000 n_demos=25 \
+    task=surrol-peg-transfer-semi obs=$OBS steps=$STEPS buffer_size=150000 n_demos=25 \
     demo_path=$DEMOS use_learned_reward=true \
     eval_freq=5000 eval_episodes=32 save_freq=50000 log_in_run_dir=true \
     seed=$SEED save_csv=true sampler=$SAMPLER exp_name=$NAME \
