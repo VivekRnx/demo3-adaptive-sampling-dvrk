@@ -177,4 +177,28 @@ Metrics are computed by `tools/dvrk_arms_report.py`'s `metrics()`. "Placed on ne
 - The training-eval success of the 4-stage run swings between evals (for example, 100% at 211k and 0% at 270k). Its checkpoints are steadier on new episodes.
 - Videos are on the laptop in `runs/dvrk_inspect/state4_uniform_s1_300k/` and `runs/dvrk_inspect/state_uniform_s1_300k/`.
 
-Not tested yet: the 4-stage task with image input, which is what the arms use. The goal is still about 2 pixels in the image, so the new stage may be harder to learn from pixels than from the state numbers.
+### Image input with the 4-stage task (laptop, 2026-12-07)
+
+Two image runs (`obs=rgb`, seed 1, uniform, 300k planned), to check whether the 4-stage fix carries over to the input the arms use before spending money on pods:
+
+- `followup/semi4_rgb_uniform_seed1_laptop`: task `surrol-peg-transfer-semi4`, unchanged image input (robot state = 7 numbers + camera).
+- `followup/semi4g_rgb_uniform_seed1_laptop`: task `surrol-peg-transfer-semi4g` (commit dab904e). Same, plus the goal peg's x, y, z in the robot-state vector, because the goal is about 2 pixels in the 128-pixel image. Its demos `peg-transfer4g-rgb-25.pkl` are the 4-stage image demos with those 3 numbers added (checked in `tests/test_surrol_peg_transfer.py`, 55/55).
+
+Neither reached 300k. The 8 GB laptop GPU fills up during image runs (16 simulator renderers plus training):
+
+- The first run stopped with CUDA out of memory at about 125k.
+- The second stopped at about 94k with a CUDA "unspecified launch failure", with GPU memory at 7.7 of 8 GB.
+- `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` did not prevent it.
+
+| Run | Last eval | Grasp / lift / above goal / placed, mean of evals 60k–92k | Above goal, range of evals after 60k | Placed, any eval after 60k |
+|---|---|---|---|---|
+| image, 4-stage | 120k | 54% / 32% / 9% / 0% | 0–19% | 0–3% |
+| image, 4-stage + goal | 91k | 58% / 37% / 17% / 0% | 6–31% | 0% |
+| state, 4-stage, seed 1 / seed 2 (at 100.8k) | 300k | 97 / 97 / 69 / 9%, 97 / 100 / 97 / 38% | | |
+
+- With images, neither change produced the behaviour seen with state input.
+  - The state runs were above the goal in 69–97% of eval episodes by 100k and placed in 9–59% of them at 100–126k (mostly 30–50%).
+  - The image runs were above the goal in 0–31% of eval episodes and placed in at most 1 of 32.
+- The goal coordinates may help, with above-goal at 17% vs 9%. But each arm is a single seed, so this is not shown.
+- Whether image runs place between 125k and 300k is untested, because the laptop cannot run that far. The 3-stage image arms ran to 300k on pods and never did.
+- A plausible reason the image agent lags: the state input also gives the block's position and orientation, which the image agent has to read from the camera. This is a guess, not tested.

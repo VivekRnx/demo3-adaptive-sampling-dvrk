@@ -14,7 +14,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 R = Path(__file__).resolve().parents[1] / "results" / "dvrk"
 D, OUT = R / "dashboard", R / "figures"
-C = {"uniform": "#2a6fdb", "fixed": "#e07b16", "state 3-stage": "#1a9e5c", "state 4-stage": "#9b3fc9"}
+C = {"uniform": "#2a6fdb", "fixed": "#e07b16", "state 3-stage": "#1a9e5c", "state 4-stage": "#9b3fc9",
+     "rgb 4-stage": "#c2185b", "rgb 4-stage + goal": "#00838f"}
 
 
 def rd(name):
@@ -22,9 +23,10 @@ def rd(name):
 
 
 def key(run):
-    for k in ("uniform", "fixed", "4-stage", "3-stage"):
+    for k in ("uniform", "fixed"):
         if k in run:
-            return {"4-stage": "state 4-stage", "3-stage": "state 3-stage"}.get(k, k)
+            return k
+    return run.split(" seed")[0]  # follow-ups: "<obs> <task>"
 
 
 def save(fig, name):
@@ -42,7 +44,7 @@ def curves():
         for run, rs in runs.items():
             rs.sort(key=lambda r: int(r["step"]))
             k = key(run)
-            follow = run.startswith("state")
+            follow = key(run) not in ("uniform", "fixed")
             ax.plot([int(r["step"]) / 1000 for r in rs], [100 * float(r[col]) for r in rs], color=C[k],
                     lw=2.2 if follow else 1.0, alpha=1 if follow else 0.6, zorder=3 if follow else 2)
         ax.set_title(title)
@@ -52,10 +54,10 @@ def curves():
         ax.grid(alpha=0.3)
     axs[0].set_ylabel("% of 32 eval episodes")
     hs = [plt.Line2D([], [], color=C[k], lw=2) for k in C if any(key(r) == k for r in runs)]
-    fig.legend(hs, [{"uniform": "image, uniform (5 seeds)", "fixed": "image, fixed (5 seeds)"}.get(k, k + ", seed " +
+    fig.legend(hs, [{"uniform": "image, uniform (5 seeds)", "fixed": "image, fixed (5 seeds)"}.get(k, k.replace("rgb ", "image, ") + ", seed " +
                ",".join(sorted({run.split("seed ")[1] for run in runs if key(run) == k})))
                for k in C if any(key(r) == k for r in runs)],
-               loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.08), frameon=False)
+               loc="lower center", ncol=3, bbox_to_anchor=(0.5, -0.14), frameon=False)
     save(fig, "eval_curves")
 
 

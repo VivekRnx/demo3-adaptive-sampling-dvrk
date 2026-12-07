@@ -1,0 +1,45 @@
+5715:Error executing job with overrides: ['task=surrol-peg-transfer-semi4', 'obs=rgb', 'steps=300000', 'buffer_size=150000', 'n_demos=25', 'demo_path=/home/vrnc/Documents/demo3/demos/surrol/peg-transfer4-rgb-25.pkl', 'use_learned_reward=true', 'eval_freq=5000', 'eval_episodes=32', 'save_freq=50000', 'log_in_run_dir=true', 'seed=1', 'save_csv=true', 'sampler=uniform', 'exp_name=dvrk4_rgb_uniform_seed1_vivek']
+5731:torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 118.00 MiB. GPU 0 has a total capacity of 7.59 GiB of which 86.50 MiB is free. Including non-PyTorch memory, this process has 1014.06 MiB memory in use. Of the allocated memory 649.54 MiB is allocated by PyTorch, and 196.46 MiB is reserved by PyTorch but unallocated.
+5757:	Exit status: 1
+5758:EXIT 1
+...
+  File "/home/vrnc/Documents/demo3/dvrk/demo3/trainer/demo3_trainer.py", line 386, in train
+    agent_train_metrics = self.agent.update(
+  File "/home/vrnc/Documents/demo3/dvrk/demo3/tdmpc2.py", line 504, in update
+    return self._update(obs, action, reward, **kwargs)
+  File "/home/vrnc/Documents/demo3/dvrk/demo3/tdmpc2.py", line 458, in _update
+    total_loss.backward()
+  File "/home/vrnc/miniforge3/envs/demo3-dvrk/lib/python3.10/site-packages/torch/_tensor.py", line 623, in backward
+    torch.autograd.backward(
+  File "/home/vrnc/miniforge3/envs/demo3-dvrk/lib/python3.10/site-packages/torch/autograd/__init__.py", line 395, in backward
+    _engine_run_backward(
+  File "/home/vrnc/miniforge3/envs/demo3-dvrk/lib/python3.10/site-packages/torch/autograd/graph.py", line 1072, in _engine_run_backward
+    return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+torch.OutOfMemoryError: CUDA out of memory. Tried to allocate 118.00 MiB. GPU 0 has a total capacity of 7.59 GiB of which 86.50 MiB is free. Including non-PyTorch memory, this process has 1014.06 MiB memory in use. Of the allocated memory 649.54 MiB is allocated by PyTorch, and 196.46 MiB is reserved by PyTorch but unallocated.
+
+Set the environment variable HYDRA_FULL_ERROR=1 for a complete stack trace.
+Command exited with non-zero status 1
+	Command being timed: "python -u demo3/train.py task=surrol-peg-transfer-semi4 obs=rgb steps=300000 buffer_size=150000 n_demos=25 demo_path=/home/vrnc/Documents/demo3/demos/surrol/peg-transfer4-rgb-25.pkl use_learned_reward=true eval_freq=5000 eval_episodes=32 save_freq=50000 log_in_run_dir=true seed=1 save_csv=true sampler=uniform exp_name=dvrk4_rgb_uniform_seed1_vivek hydra.run.dir=/home/vrnc/Documents/demo3/runs/dvrk4_rgb_uniform_seed1_vivek"
+	User time (seconds): 44700.51
+	System time (seconds): 208.81
+	Percent of CPU this job got: 422%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:57:11
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 9171160
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 20511
+	Minor (reclaiming a frame) page faults: 18181321
+	Voluntary context switches: 2937765
+	Involuntary context switches: 2787349
+	Swaps: 0
+	File system inputs: 1072688
+	File system outputs: 271200
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1
+EXIT 1

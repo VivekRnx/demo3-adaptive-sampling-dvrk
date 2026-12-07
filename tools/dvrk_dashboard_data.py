@@ -30,8 +30,9 @@ def follow_ups():
             continue
         four = d.name.startswith("semi4")
         seed = int(d.name.split("seed")[1].split("_")[0])
-        task = "4-stage" if four else "3-stage"
-        yield f"state {task} seed {seed}", d, "state", task, seed
+        task = "4-stage + goal" if d.name.startswith("semi4g") else "4-stage" if four else "3-stage"
+        obs = "rgb" if "_rgb_" in d.name else "state"
+        yield f"{obs} {task} seed {seed}", d, obs, task, seed
 
 
 def main():
