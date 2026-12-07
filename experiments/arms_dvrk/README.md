@@ -82,3 +82,56 @@ These are the same three metrics as `experiments/arms/README.md`, on 0–300k en
   - Here, a difference counts as resolved only if its CI excludes zero **and** it is at least as large as the uniform arm's seed range (max − min) divided by √5 × 2. That is the same rough "two standard errors" scale, computed from the dVRK uniform seeds once they finish.
 
 Secondary (descriptive only): the last-5-eval mean, success at 300k from the regular eval, per-stage reach rates, and the logged sampler histogram.
+
+## Results (2026-12-07)
+
+All 10 runs completed: uniform and fixed, seeds 1–5, each 300k steps on Runpod RTX 4090 pods, with exit code 0 and a 300k checkpoint.
+- Data: `results/dvrk/<sampler>/seed<n>_runpod/`
+- Metrics: `results/dvrk/aggregate/summary.md`, from `tools/dvrk_arms_report.py`
+
+**Neither arm learned the task, so the pre-registered comparison doesn't resolve anything.**
+- **Steps to 50%:** "> 300k" for all 10 runs.
+- **Success:** AUC is 0.2% (uniform) and 0.3% (fixed); success at 300k is 0% in both arms. No eval ever exceeded 1 success in 32 episodes.
+- **Fixed − uniform:** every 95% bootstrap CI includes 0. Grasp: +4.0 pts [−3.9, +11.2]. Lift: −2.3 pts [−15.6, +11.8].
+- **200-episode test:** not run (the test script isn't ready), as the pre-registration allows.
+
+What both arms do learn, with no visible difference between them:
+
+| | uniform | fixed |
+|---|---|---|
+| grasp the block (last 5 evals) | 72.6% | 76.6% |
+| grasp and lift it | 45.9% | 43.6% |
+| place it on the goal peg | 0.1% | 0.1% |
+
+Both arms reach their grasp and lift rates by about 100k steps and plateau there.
+
+### Code commits
+
+The commit hash of each run is in its `commit.txt`. Training code was the same everywhere: the commits differ only in `runpod/`, the README and `scripts/dvrk_queue.sh`.
+- Seeds 2–5: 86b92fc or 519ff04.
+- Seed 1: e66297c.
+
+## Diagnosis: why placement never happens (2026-12-07, after the results)
+
+**1. The policy lifts the block and holds it, but doesn't transport it.**
+- `tools/inspect_surrol_rollouts.py` replays the 300k checkpoints of uniform seed 2 and fixed seed 4 (16 episodes each).
+- Once the block is lifted, the policy keeps holding it for 60–90 steps. Steps that move it closer to the goal and steps that move it away are about 50/50.
+- The scripted oracle carries the block straight to the goal in about 15 steps.
+- Over 32 episodes, the closest any policy brought the block to the goal while holding it was 1.7 sim-cm. Success needs < 2.5 sim-cm, and most episodes stay 6–40 sim-cm away.
+- Data: `results/dvrk/diagnosis/rollouts_*_summary.csv`. Videos are on the laptop at `runs/dvrk_inspect/`.
+
+**2. The learned stage-2 reward doesn't reward transport.**
+- The dense reward inside stage s is `1 + (3s + tanh(D_s(z)))/9`.
+- The stage-s discriminator D_s is trained to separate:
+  - stage-s states from episodes that later reach a higher stage, which here means only the 25 demos;
+  - stage-s states from episodes that don't, which means every agent episode.
+- For stage 2, every lifted state of a successful demo is a positive. That includes the step right after lifting, with the block far from the goal.
+- `tools/analyze_dvrk_disc.py` ran each 300k encoder and discriminator over the demos (`results/dvrk/diagnosis/disc_summary.md`):
+  - On every lifted demo state, tanh(D₂) is +0.99 to +1.00 in all 10 runs. Its correlation with the block's distance to the goal is between −0.11 and +0.05.
+  - On the agents' own lifted states (eval logs), tanh(D₂) is −0.88 to −0.98.
+- So D₂ is a saturated demo-versus-agent classifier. It pays for looking like a demo, never for getting closer to the goal. Stage 3 (placed) pays a further +1/3 per step, but the agent never reaches it on its own, so it never gets that signal.
+- The two samplers only change which demo rows are replayed, so neither one can fix this.
+
+**3. The goal is barely visible to the image agent, but that isn't the main cause.**
+- The goal is marked by a red sphere, which shows up as about a 2-pixel dot in the 128 px image. That dot is the same red as the block, and the robot state doesn't include the goal.
+- A diagnostic run with `obs=state` (`dvrk_state_uniform_seed1_vivek`, laptop, uniform, seed 1, task unchanged) gets the goal and block positions directly. It still lifts in about 90% of episodes and places in about 3% (see the follow-up runs below).
