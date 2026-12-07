@@ -155,7 +155,7 @@ The commit hash of each run is in its `commit.txt`. Training code was the same e
   - Success is still SurRoL's own check, so placement means the same as in the 3-stage task.
 - It uses the same 25 scripted demo episodes, relabelled with 4 stages (`peg-transfer4-*-25.pkl`).
 - In run `dvrk4_state_uniform_seed1_vivek`, D₂ is still flat (+0.91 to +0.98 at every distance). But reaching the new stage adds a whole stage step to the reward, so moving the block over the goal now pays.
-- This is one seed, with state input, and was not pre-registered.
+- Two seeds, state input only, not pre-registered. Both 4-stage seeds pass 50% at about 150k. Neither 3-stage seed passes 50% by 300k (see the table below).
 
 ## Follow-up runs (not pre-registered; added after the results to find the cause)
 
@@ -168,12 +168,13 @@ Metrics are computed by `tools/dvrk_arms_report.py`'s `metrics()`. "Placed on ne
 | `followup/state_uniform_seed1_laptop` | 3-stage (unchanged) | > 300k | 6.0% | 62.5% | 62.5% | 0/32 · 1/32 · 10/32 |
 | `followup/state_uniform_seed2_laptop` | 3-stage (unchanged) | > 300k | 6.2% | 56.2% | 9.4% | 1/32 · 9/32 · 9/32 |
 | `followup/semi4_state_uniform_seed1_laptop` | 4-stage (adds "above the goal") | 150k | 31.9% | 100% | 46.9% | 21/32 · 30/32 · 27/32 |
+| `followup/semi4_state_uniform_seed2_laptop` | 4-stage (adds "above the goal") | 146k | 40.4% | 96.9% | 56.2% | 0/32 · 27/32 · 29/32 |
 
+- The 200k checkpoint of 4-stage seed 2 is a bad snapshot: the training eval at 200k is also 0%, while the evals at 195k and 206k are 53% and 66%.
 - Seed 2's D₂ on the demos' lifted states is slightly lower near the goal (+0.73 within 5 sim-cm) than far from it (+0.91 beyond 30), with a correlation of +0.39. So it points away from the goal, if anywhere.
 - For comparison, the 10 image-based arm runs reach an AUC of 0.2–0.3% and never pass 50%.
 - With the 4-stage task, "lifted above the goal" is reached in about 97% of eval episodes from 75k on.
 - The training-eval success of the 4-stage run swings between evals (for example, 100% at 211k and 0% at 270k). Its checkpoints are steadier on new episodes.
 - Videos are on the laptop in `runs/dvrk_inspect/state4_uniform_s1_300k/` and `runs/dvrk_inspect/state_uniform_s1_300k/`.
-- Seed-2 runs of both tasks were queued on the laptop on the night of 2026-12-07 (`dvrk_state_uniform_seed2_vivek`, `dvrk4_state_uniform_seed2_vivek`).
 
 Not tested yet: the 4-stage task with image input, which is what the arms use. The goal is still about 2 pixels in the image, so the new stage may be harder to learn from pixels than from the state numbers.
