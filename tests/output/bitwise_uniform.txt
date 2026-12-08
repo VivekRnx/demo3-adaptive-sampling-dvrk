@@ -1,0 +1,14 @@
+A = /home/shilpitha/Documents/demo3/repo-505b8d3 (stage_sampler.py present: False)
+B = /home/shilpitha/Documents/demo3/repo-sampler (stage_sampler.py present: True)
+[PASS] demo half: 100/100 index sets identical (512 indices each)
+[PASS] online half: 100/100 index sets identical (512 indices each)
+[PASS] returned obs/action/reward tensors: 100/100 SHA-256 identical
+[PASS] torch RNG state after 100 samples identical
+BIT-FOR-BIT IDENTICAL
+
+$ git diff 505b8d3..HEAD --stat -- demo3/
+ demo3/config/demo3.yaml        |   7 ++
+ demo3/storage/stage_sampler.py | 190 +++++++++++++++++++++++++++++++++++++++++
+ demo3/train.py                 |   5 ++
+ demo3/trainer/demo3_trainer.py |  21 +++++
+ 4 files changed, 223 insertions(+)

@@ -23,6 +23,7 @@ from trainer.demo3_trainer import Demo3Trainer
 from trainer.modem_trainer import ModemTrainer
 from storage.ensemble_buffer import EnsembleBuffer
 from storage.demo3_buffer import Demo3Buffer
+from storage.stage_sampler import StageAwareBuffer
 
 torch.backends.cudnn.benchmark = True
 
@@ -69,6 +70,10 @@ def train(cfg: dict):
         trainer_cls = Demo3Trainer
         cfg.n_stages = env_.unwrapped.n_stages
         buffer_cls = EnsembleBuffer if cfg.use_demos else Demo3Buffer
+        if cfg.get("sampler", "uniform") != "uniform":
+            # Stage-aware demo half (fixed | adaptive); uniform keeps EnsembleBuffer untouched
+            assert cfg.use_demos, "sampler=fixed/adaptive needs demos (demo_sampling_ratio > 0)"
+            buffer_cls = StageAwareBuffer
     elif cfg.use_demos:
         # MoDem
         cfg.algorithm = "Modem-v2"

@@ -1,0 +1,12 @@
+Baseline (uniform) spread, budget 300,000 env steps, 32-episode evals every ~5k steps
+
+seed     machine                       steps to 50% (3-eval MA)  success @300k  AUC 0-300k
+seed1    RTX 5070 Laptop (shilpitha)                       186k          62.5%       29.0%  (last eval 296,000)
+seed2    RTX 5060 Laptop 8GB (vivek)                       176k          78.1%       33.8%
+seed3    RTX 5070 Laptop (shilpitha)                       155k          87.5%       40.9%
+seed4    RTX 5060 Laptop 8GB (vivek)                       176k          81.2%       34.0%
+seed5    RTX 5070 Laptop (shilpitha)                       166k          78.1%       38.8%
+mean                                                       172k          77.5%       35.3%
+min                                                        155k          62.5%       29.0%
+max                                                        186k          87.5%       40.9%
+sd                                                          12k           9.2%        4.7%

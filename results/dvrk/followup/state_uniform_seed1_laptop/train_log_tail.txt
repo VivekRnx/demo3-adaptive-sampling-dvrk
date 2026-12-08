@@ -1,0 +1,40 @@
+Joint position out of valid range!
+Set joint: [ 0.26331223 -0.94472174  0.14861513  2.29890807 -0.52324043  0.85904339]
+Joint position out of valid range!
+Set joint: [ 0.25099598 -0.94527078  0.14819202  2.29676733 -0.53423936  0.8513017 ]
+Joint position out of valid range!
+Set joint: [ 0.25281536 -0.94267327  0.148006    2.2578132  -0.49001265  0.87000015]
+Joint position out of valid range!
+Set joint: [ 0.09097994 -0.93159842  0.14757725 -0.47704222  0.84412608 -0.46418269]
+ eval             E: 2,944                 I: 296,000               R: 144.2                 MAX_R: 3.0               S: 0.1                   T: 2:43:28            
+ train            E: 2,960                 I: 296,000               R: 142.0                 MAX_R: 3.0               S: 0.2                   T: 2:43:28            
+ train            E: 2,976                 I: 297,600               R: 169.7                 MAX_R: 3.0               S: 0.4                   T: 2:43:52            
+ train            E: 2,992                 I: 299,200               R: 128.8                 MAX_R: 3.0               S: 0.1                   T: 2:44:16            
+Saving agent and discriminator checkpoints (step 300000)...
+ eval             E: 2,992                 I: 300,016               R: 212.0                 MAX_R: 3.0               S: 0.6                   T: 2:45:01            
+
+Training completed successfully
+	Command being timed: "python -u demo3/train.py task=surrol-peg-transfer-semi obs=state steps=300000 buffer_size=150000 n_demos=25 demo_path=/home/vrnc/Documents/demo3/demos/surrol/peg-transfer-state-25.pkl use_learned_reward=true eval_freq=5000 eval_episodes=32 save_freq=50000 log_in_run_dir=true seed=1 save_csv=true sampler=uniform exp_name=dvrk_state_uniform_seed1_vivek hydra.run.dir=/home/vrnc/Documents/demo3/runs/dvrk_state_uniform_seed1_vivek"
+	User time (seconds): 26987.19
+	System time (seconds): 123.00
+	Percent of CPU this job got: 272%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:45:54
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3151124
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 3
+	Minor (reclaiming a frame) page faults: 44185762
+	Voluntary context switches: 2438344
+	Involuntary context switches: 2705876
+	Swaps: 0
+	File system inputs: 527160
+	File system outputs: 927096
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+EXIT 0

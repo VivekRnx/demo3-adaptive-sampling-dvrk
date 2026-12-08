@@ -145,3 +145,6 @@ __pycache__/
 *.pyc
 working-env.yaml
 working-pip.txt
+
+# Isolated SurRoL checkout and environment
+/.surrol/

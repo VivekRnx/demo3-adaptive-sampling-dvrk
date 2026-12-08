@@ -24,6 +24,10 @@ try:
     from envs.robosuite import make_env as make_robosuite_env
 except:
     make_robosuite_env = missing_dependencies
+try:
+    from envs.surrol import make_env as make_surrol_env
+except:
+    make_surrol_env = missing_dependencies
 
 
 warnings.filterwarnings("ignore", category=DeprecationWarning)
@@ -36,7 +40,7 @@ def make_env(cfg):
     gym.logger.min_level = 40
 
     env = None
-    for fn in [make_maniskill_env, make_metaworld_env, make_robosuite_env]:
+    for fn in [make_maniskill_env, make_metaworld_env, make_robosuite_env, make_surrol_env]:
         try:
             env = fn(cfg)
             break

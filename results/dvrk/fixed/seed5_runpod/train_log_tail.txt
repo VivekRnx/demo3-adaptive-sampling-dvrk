@@ -1,0 +1,60 @@
+ train            E: 2,608                 I: 260,800               R: 37.5                  MAX_R: 2.0               S: 0.0                   T: 3:26:56            
+ train            E: 2,624                 I: 262,400               R: 47.4                  MAX_R: 2.0               S: 0.0                   T: 3:27:47            
+ train            E: 2,640                 I: 264,000               R: 51.0                  MAX_R: 2.0               S: 0.0                   T: 3:28:37            
+ eval             E: 2,640                 I: 265,600               R: 38.6                  MAX_R: 2.0               S: 0.0                   T: 3:29:59            
+ train            E: 2,656                 I: 265,600               R: 46.6                  MAX_R: 2.0               S: 0.0                   T: 3:29:59            
+ train            E: 2,672                 I: 267,200               R: 54.8                  MAX_R: 2.0               S: 0.0                   T: 3:30:49            
+ train            E: 2,688                 I: 268,800               R: 31.1                  MAX_R: 2.0               S: 0.0                   T: 3:31:40            
+ eval             E: 2,688                 I: 270,400               R: 34.6                  MAX_R: 2.0               S: 0.0                   T: 3:33:01            
+ train            E: 2,704                 I: 270,400               R: 55.8                  MAX_R: 2.0               S: 0.0                   T: 3:33:02            
+ train            E: 2,720                 I: 272,000               R: 78.9                  MAX_R: 2.0               S: 0.0                   T: 3:33:53            
+ train            E: 2,736                 I: 273,600               R: 44.8                  MAX_R: 2.0               S: 0.0                   T: 3:34:44            
+ eval             E: 2,736                 I: 275,200               R: 33.0                  MAX_R: 2.0               S: 0.0                   T: 3:36:06            
+ train            E: 2,752                 I: 275,200               R: 44.0                  MAX_R: 2.0               S: 0.0                   T: 3:36:06            
+ train            E: 2,768                 I: 276,800               R: 31.0                  MAX_R: 2.0               S: 0.0                   T: 3:36:57            
+ train            E: 2,784                 I: 278,400               R: 33.1                  MAX_R: 2.0               S: 0.0                   T: 3:37:47            
+ eval             E: 2,784                 I: 280,000               R: 48.0                  MAX_R: 2.0               S: 0.0                   T: 3:39:10            
+ train            E: 2,800                 I: 280,000               R: 21.1                  MAX_R: 2.0               S: 0.0                   T: 3:39:10            
+ train            E: 2,816                 I: 281,600               R: 34.6                  MAX_R: 2.0               S: 0.0                   T: 3:40:06            
+ train            E: 2,832                 I: 283,200               R: 35.6                  MAX_R: 2.0               S: 0.0                   T: 3:40:58            
+ train            E: 2,848                 I: 284,800               R: 17.3                  MAX_R: 2.0               S: 0.0                   T: 3:41:49            
+ eval             E: 2,848                 I: 286,400               R: 43.8                  MAX_R: 2.0               S: 0.0                   T: 3:43:10            
+ train            E: 2,864                 I: 286,400               R: 57.8                  MAX_R: 2.0               S: 0.0                   T: 3:43:10            
+ train            E: 2,880                 I: 288,000               R: 57.6                  MAX_R: 2.0               S: 0.0                   T: 3:44:03            
+ train            E: 2,896                 I: 289,600               R: 14.9                  MAX_R: 2.0               S: 0.0                   T: 3:44:55            
+ eval             E: 2,896                 I: 291,200               R: 63.5                  MAX_R: 2.0               S: 0.0                   T: 3:46:18            
+ train            E: 2,912                 I: 291,200               R: 53.7                  MAX_R: 2.0               S: 0.0                   T: 3:46:18            
+ train            E: 2,928                 I: 292,800               R: 57.4                  MAX_R: 2.0               S: 0.0                   T: 3:47:08            
+ train            E: 2,944                 I: 294,400               R: 25.4                  MAX_R: 2.0               S: 0.0                   T: 3:48:02            
+ eval             E: 2,944                 I: 296,000               R: 24.9                  MAX_R: 2.0               S: 0.0                   T: 3:49:24            
+ train            E: 2,960                 I: 296,000               R: 42.9                  MAX_R: 2.0               S: 0.0                   T: 3:49:24            
+ train            E: 2,976                 I: 297,600               R: 40.4                  MAX_R: 2.0               S: 0.0                   T: 3:50:16            
+ train            E: 2,992                 I: 299,200               R: 46.5                  MAX_R: 2.0               S: 0.0                   T: 3:51:07            
+Saving agent and discriminator checkpoints (step 300000)...
+ eval             E: 2,992                 I: 300,016               R: 51.2                  MAX_R: 2.0               S: 0.0                   T: 3:52:03            
+
+Training completed successfully
+	Command being timed: "python -u demo3/train.py task=surrol-peg-transfer-semi obs=rgb steps=300000 buffer_size=150000 n_demos=25 demo_path=/root/Documents/demo3/demos/surrol/peg-transfer-rgb-25.pkl use_learned_reward=true eval_freq=5000 eval_episodes=32 save_freq=50000 log_in_run_dir=true seed=5 save_csv=true sampler=fixed exp_name=dvrk_fixed_seed5_runpod hydra.run.dir=/root/Documents/demo3/runs/dvrk_fixed_seed5_runpod"
+	User time (seconds): 134227.74
+	System time (seconds): 1278.19
+	Percent of CPU this job got: 920%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 4:05:18
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 10603552
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 8724
+	Minor (reclaiming a frame) page faults: 242991374
+	Voluntary context switches: 16099919
+	Involuntary context switches: 12554423
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 3960
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+EXIT 0

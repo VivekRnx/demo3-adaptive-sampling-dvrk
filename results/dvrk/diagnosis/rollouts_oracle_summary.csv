@@ -1,0 +1,4 @@
+source,episode,seed,max_stage,success_at_end,min_xy_any_cm,min_xy_while_grasped_cm,n_releases,best_release_xy_cm,best_release_dz_cm,final_xy_cm,final_dz_cm
+oracle,0,7000,3,1,0.4,0.4,1,0.4,-1.8,0.6,-1.7
+oracle,1,7001,3,1,0.3,0.3,1,1.1,-1.5,1.0,-1.7
+oracle,2,7002,3,1,0.3,0.3,1,1.2,-1.5,1.2,-1.7

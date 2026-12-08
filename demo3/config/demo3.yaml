@@ -20,6 +20,13 @@ buffer_size: 300_000
 save_freq: 500_000
 log_in_run_dir: false # true: work_dir (CSVs, models/) = hydra.run.dir instead of logs/<task>/<seed>/<exp_name>
 demo_sampling_ratio: 0.5 # Demonstration sampling ratio
+sampler: uniform # demo half of each batch: uniform (original EnsembleBuffer) | fixed | adaptive (storage/stage_sampler.py)
+stage_sampler: # only used when sampler != uniform
+    success_share: 0.25 # weight of sampling stage 3 (success)
+    lam: 0.3 # mix with uniform over stages 0..2
+    eps: 0.05 # floor added to (1 - p_k)
+    window: 64 # training episodes used for p_k (<= train_stats_window)
+    prior: 0.5 # p_k when undefined
 policy_pretraining: true
 use_demos: ???
 seed_scheduler: false

@@ -1,0 +1,60 @@
+Set joint: [ 0.37673903 -0.93746825  0.15311676 -0.80361766  0.43454145 -0.9188798 ]
+Joint position out of valid range!
+Set joint: [ 0.36981388 -0.93516569  0.15247973 -0.85090595  0.38282753 -0.93135658]
+Joint position out of valid range!
+Set joint: [ 0.39445217 -0.92778164  0.15290531 -0.9241527   0.24506226 -0.9635433 ]
+Joint position out of valid range!
+Set joint: [ 0.36614259 -0.9362154   0.1524078  -0.84090315  0.40082921 -0.92579939]
+Joint position out of valid range!
+Set joint: [ 0.4178424  -0.92738543  0.15424959 -0.88206163  0.26948504 -0.96569583]
+Joint position out of valid range!
+Set joint: [ 0.38637091 -0.93044339  0.1528008  -0.89578668  0.29797644 -0.95336003]
+Joint position out of valid range!
+Set joint: [ 0.36876633 -0.92578325  0.15117768 -1.01082902  0.15999649 -0.96666615]
+Joint position out of valid range!
+Set joint: [ 0.34636073 -0.93338487  0.15104853 -0.91743242  0.32711    -0.93834963]
+Joint position out of valid range!
+Set joint: [ 0.32411655 -0.93380032  0.15002039 -0.94381241  0.32374467 -0.93389261]
+Joint position out of valid range!
+Set joint: [ 0.38346145 -0.9302541   0.15261277 -0.90433907  0.29032992 -0.95398715]
+Joint position out of valid range!
+Set joint: [ 0.37830433 -0.93818907  0.15328119 -0.78990466  0.44971204 -0.91460324]
+Joint position out of valid range!
+Set joint: [ 0.36073898 -0.93818144  0.1523482  -0.81963822  0.43491104 -0.91475438]
+Joint position out of valid range!
+Set joint: [ 0.38296868 -0.93509207  0.15318588 -0.8289715   0.3937225  -0.93183454]
+Joint position out of valid range!
+Set joint: [ 0.39067386 -0.92941628  0.15290957 -0.90431486  0.27940027 -0.95753175]
+Joint position out of valid range!
+Set joint: [ 0.3983118  -0.93008192  0.15343744 -0.87857774  0.3042728  -0.95513236]
+Joint position out of valid range!
+Set joint: [ 0.36771271 -0.92894029  0.15157362 -0.95533013  0.24218552 -0.95763424]
+Joint position out of valid range!
+Set joint: [ 0.3868897  -0.93297917  0.15315073 -0.8545423   0.35417312 -0.94230817]
+ eval             E: 2,992                 I: 300,016               R: 68.2                  MAX_R: 2.0               S: 0.0                   T: 5:41:25            
+
+Training completed successfully
+	Command being timed: "python -u demo3/train.py task=surrol-peg-transfer-semi obs=rgb steps=300000 buffer_size=150000 n_demos=25 demo_path=/root/Documents/demo3/demos/surrol/peg-transfer-rgb-25.pkl use_learned_reward=true eval_freq=5000 eval_episodes=32 save_freq=50000 log_in_run_dir=true seed=2 save_csv=true sampler=uniform exp_name=dvrk_uniform_seed2_runpod hydra.run.dir=/root/Documents/demo3/runs/dvrk_uniform_seed2_runpod"
+	User time (seconds): 212976.78
+	System time (seconds): 707.55
+	Percent of CPU this job got: 1036%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:43:29
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 11444192
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 171460659
+	Voluntary context switches: 8207156
+	Involuntary context switches: 15806610
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 944864
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+EXIT 0

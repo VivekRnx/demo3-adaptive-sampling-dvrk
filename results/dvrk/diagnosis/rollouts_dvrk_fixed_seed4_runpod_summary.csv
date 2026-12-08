@@ -1,0 +1,17 @@
+source,episode,seed,max_stage,success_at_end,min_xy_any_cm,min_xy_while_grasped_cm,n_releases,best_release_xy_cm,best_release_dz_cm,final_xy_cm,final_dz_cm
+dvrk_fixed_seed4_runpod,0,7000,2,0,5.7,5.7,1,30.4,-1.7,11.2,11.3
+dvrk_fixed_seed4_runpod,1,7001,2,0,13.5,13.5,1,28.6,13.0,20.1,26.9
+dvrk_fixed_seed4_runpod,2,7002,2,0,10.9,10.9,6,34.8,-1.7,21.5,13.9
+dvrk_fixed_seed4_runpod,3,7003,0,0,17.1,,0,,,35.7,-1.7
+dvrk_fixed_seed4_runpod,4,7004,2,0,23.4,27.6,1,28.2,4.9,24.2,-2.9
+dvrk_fixed_seed4_runpod,5,7005,2,0,28.9,28.9,1,29.2,5.6,49.1,-13.4
+dvrk_fixed_seed4_runpod,6,7006,1,0,32.4,32.4,0,,,35.9,-2.8
+dvrk_fixed_seed4_runpod,7,7007,2,0,21.9,21.9,7,24.4,8.4,23.9,12.6
+dvrk_fixed_seed4_runpod,8,7008,2,0,16.6,16.6,0,,,21.8,18.5
+dvrk_fixed_seed4_runpod,9,7009,1,0,35.0,35.9,0,,,40.8,-1.8
+dvrk_fixed_seed4_runpod,10,7010,2,0,5.8,5.8,0,,,8.1,10.9
+dvrk_fixed_seed4_runpod,11,7011,2,0,22.0,22.0,0,,,24.1,23.8
+dvrk_fixed_seed4_runpod,12,7012,2,0,14.4,14.4,2,28.0,-1.7,19.0,11.8
+dvrk_fixed_seed4_runpod,13,7013,1,0,28.7,28.7,0,,,31.1,-1.7
+dvrk_fixed_seed4_runpod,14,7014,2,0,12.4,12.4,0,,,16.3,8.7
+dvrk_fixed_seed4_runpod,15,7015,1,0,8.3,8.3,0,,,11.7,-2.9
