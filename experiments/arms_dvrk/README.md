@@ -202,3 +202,23 @@ Neither reached 300k. The 8 GB laptop GPU fills up during image runs (16 simulat
 - The goal coordinates may help, with above-goal at 17% vs 9%. But each arm is a single seed, so this is not shown.
 - Whether image runs place between 125k and 300k is untested, because the laptop cannot run that far. The 3-stage image arms ran to 300k on pods and never did.
 - A plausible reason the image agent lags: the state input also gives the block's position and orientation, which the image agent has to read from the camera. This is a guess, not tested.
+
+### Simplified scene with image input (laptop, 2026-12-07)
+
+Task `surrol-peg-transfer-simple4` (commit 046b932) is the 4-stage task with the scene cut down, following how ManiSkill's StackCube sets up its camera:
+
+- **Scene:** one block and two pegs, the start peg and the goal peg. The 3 distractor blocks are removed, and the other 10 peg links are made invisible and non-colliding. The goal peg is coloured green.
+- **Camera:** zoomed in on the two pegs (distance 0.75, pitch −45°, fov 60). It renders at 256×256 and is downsampled to 128×128, instead of SurRoL's 640×480 squashed to 128.
+- **Robot state:** the same as `semi4g`, the 7 robot numbers plus the goal x, y, z.
+- **Demos:** `peg-transfer-simple4-rgb-25.pkl`. The scripted oracle places in 25/26 episodes. All 25 demos pass stages 1–4 (checked in `tests/test_surrol_peg_transfer.py`, 58/58).
+
+One run, `followup/simple4_rgb_uniform_seed1_laptop` (seed 1, uniform, 300k), finished cleanly on the laptop in 4 h 13 min. Peak GPU memory was 7.8 of 8 GB.
+
+| Evals | Grasp / lift / above goal / placed |
+|---|---|
+| ~100k (one eval) | 100% / 97% / 44% / 19% |
+| last 5 (280k–300k, mean) | 99% / 95% / 88% / 21% |
+
+- This is the first image-input dVRK run that places. The first non-zero placed eval was at 65.6k. After 150k, placed ranged from 6% to 28% per eval (32 episodes each).
+- Placement trails above-goal by a wide margin: 88% are above the goal at the end, but 21% are placed. The final lower-and-release step is the remaining bottleneck.
+- The result is a single seed, and the scene was changed, so it is not comparable to the pre-registered arms. The uniform-vs-fixed comparison on this task is run on pods for 5 seeds each.
