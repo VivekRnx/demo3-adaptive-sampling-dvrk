@@ -262,3 +262,34 @@ What the numbers show:
   - So this is a lead to follow up, not an established difference.
 - **Single-eval metric:** the 300k single-eval number is 32 episodes per run and swings by ±15 pts between neighbouring evals, so it is the least reliable row.
 - **Adaptive:** one seed, so it can only be placed in the range of the other two samplers, not compared with them.
+
+### Adaptive sampler, 5 seeds (2026-12-08)
+
+Adaptive seeds 2–5 were added to the simplified-scene series.
+- **Where they ran:** seeds 2–4 on Runpod RTX 4090 pods, seed 5 on the laptop. All four used code at f1c702f, which has the same training code as the rest of the series.
+- **Report:** all three samplers are compared in `results/dvrk/simple4/aggregate/summary.md`, from `tools/dvrk_simple4_report.py`. It replaces the 2-sampler summary; uniform and fixed means are unchanged, and some of their CI ends move by 0.1–0.6 pts because the bootstrap draws in a different order.
+- **Laptop sleep:** the laptop suspended for 3 minutes during adaptive seed 5 (lid closed; `systemd-inhibit` was overridden). The run continued and exited 0.
+
+Mean over 5 seeds [95% bootstrap CI]:
+
+| metric | uniform | fixed | adaptive |
+|---|---|---|---|
+| placed, mean of last 5 evals | 23.0% [18.1, 27.9] | 29.6% [26.2, 32.1] | 27.6% [23.4, 34.0] |
+| placed, AUC 0–300k | 12.3% [10.9, 14.0] | 12.9% [12.1, 13.5] | 13.2% [11.8, 14.5] |
+| above goal, last 5 evals | 89.5% | 92.0% | 87.0% |
+
+Last-5-eval placed rate per adaptive seed: 26.9, 40.0, 22.5, 23.1, 25.6%.
+
+Differences in placed rate over the last 5 evals, with 95% CIs:
+
+| comparison | difference | 95% CI |
+|---|---|---|
+| fixed − uniform | +6.6 pts | [+0.6, +12.2] |
+| adaptive − uniform | +4.6 pts | [−2.4, +12.4] |
+| adaptive − fixed | −2.0 pts | [−7.5, +5.0] |
+
+What the numbers show:
+- **AUC:** the area under the learning curve is about the same for all three samplers, at 12–13%. Every pairwise CI includes 0.
+- **Last 5 evals:** both stage-aware samplers end higher than uniform on placing. The CI excludes 0 only for fixed − uniform, and only just. Adaptive and fixed are within noise of each other.
+- **Above goal:** adaptive reaches the spot above the goal slightly less often than fixed (−5.0 pts, CI [−6.5, −3.4]) while placing about as often. A reading consistent with this, but not tested, is that its extra weight on the release stage converts more above-goal episodes into placements.
+- **Caveats:** this series is not pre-registered, it has 5 seeds per sampler, and several metrics were examined. These are leads, not established differences.
