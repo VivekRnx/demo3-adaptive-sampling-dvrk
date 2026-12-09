@@ -3,8 +3,12 @@ Flatten the dVRK results into the small CSVs the results dashboard draws.
 
   python tools/dvrk_dashboard_data.py    # writes results/dvrk/dashboard/*.csv
 
-evals.csv      one row per eval: run, group (arm | follow-up), obs, task, seed, step, success and
-               stage reach rates (grasp, lift, over_goal (4-stage task only), placed).
+evals.csv      one row per eval: run, group (arm | follow-up | simple4), obs, task, seed, step, success and
+               stage reach rates (grasp, lift, over_goal (4-stage tasks only), placed).
+               group simple4 = the simplified-scene series (uniform / fixed / adaptive, 5 seeds each),
+               run "simple4 <sampler> seed <n>".
+simple4_runs.csv  per simple4 run: sampler, seed, machine, last-5-eval means and AUC (from
+               results/dvrk/simple4/aggregate/arm_metrics.csv).
 disc_bins.csv  mean tanh(D2) on lifted demo states by the block's distance from the goal, per run.
 closest.csv    per rolled-out episode: closest block-goal distance while held, and success.
 """
@@ -26,8 +30,8 @@ def follow_ups():
     """(run label, dir, obs, task, seed) for each follow-up run present."""
     f = R / "followup"
     for d in sorted(f.glob("*")) if f.exists() else []:
-        if not (d / "eval.csv").exists():
-            continue
+        if not (d / "eval.csv").exists() or d.name.startswith("simple4"):
+            continue  # the simple4 seed-1 run is part of the simple4 series below
         four = d.name.startswith("semi4")
         seed = int(d.name.split("seed")[1].split("_")[0])
         task = "4-stage + goal" if d.name.startswith("semi4g") else "4-stage" if four else "3-stage"
@@ -41,6 +45,10 @@ def main():
     runs = [(f"rgb {a} seed {s}", R / a / f"seed{s}_runpod", "rgb", "3-stage", s, a)
             for a in ("uniform", "fixed") for s in range(1, 6)]
     runs += [(n, d, o, t, s, "follow-up") for n, d, o, t, s in follow_ups()]
+    for a in ("uniform", "fixed", "adaptive"):
+        for d in sorted((R / "simple4" / a).glob("seed*")):
+            s = int(d.name.split("seed")[1].split("_")[0])
+            runs.append((f"simple4 {a} seed {s}", d, "rgb", "simple scene, 4-stage", s, "simple4"))
     for name, d, obs, task, seed, group in runs:
         for r in rd(d / "eval.csv"):
             four = "stage_4_success" in r
@@ -92,6 +100,16 @@ def main():
         w = csv.DictWriter(f, fieldnames=list(cl[0]))
         w.writeheader()
         w.writerows(cl)
+    am = R / "simple4" / "aggregate" / "arm_metrics.csv"
+    if am.exists():
+        keep = ("sampler", "seed", "machine", "last5_success", "auc", "success_300k", "max_eval_success",
+                "last5_stage1", "last5_stage2", "last5_stage3")
+        with open(OUT / "simple4_runs.csv", "w", newline="") as f:
+            w = csv.writer(f)
+            w.writerow(["sampler", "seed", "machine", "placed_last5", "placed_auc", "placed_300k", "placed_best",
+                        "grasp_last5", "lift_last5", "over_goal_last5"])
+            for r in rd(am):
+                w.writerow([r[k] if k in ("sampler", "seed", "machine") else round(float(r[k]), 4) for k in keep])
     print(f"wrote {OUT}: {len(ev)} eval rows, {len(db)} disc bins, {len(cl)} episodes")
 
 

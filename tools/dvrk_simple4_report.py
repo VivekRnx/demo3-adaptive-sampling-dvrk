@@ -6,7 +6,7 @@ Uniform vs fixed vs adaptive on the simplified dVRK scene (surrol-peg-transfer-s
 Same metrics, bootstrap and seed (rng 0) as tools/dvrk_arms_report.py, whose functions it reuses; this
 script only adds the third sampler, the simple4 run names and the 4-stage labels
 (stage 1 grasped, 2 lifted, 3 above the goal peg, success = placed). Not pre-registered. No significance claims.
-Writes OUT_DIR/arm_metrics.csv and OUT_DIR/summary.md.
+Writes OUT_DIR/arm_metrics.csv, OUT_DIR/differences.csv and OUT_DIR/summary.md.
 """
 import csv
 import sys
@@ -62,12 +62,20 @@ def main():
         L.append(f"| {name} | " + " | ".join(cells) + " |")
     L += ["", "## Differences (second minus first), pts [95% bootstrap CI]", "",
           "| metric | " + " | ".join(f"{b} - {a}" for a, b in PAIRS) + " |", "|---|---|---|---|"]
+    diffs = []
     for k, name in METRICS:
         cells = []
         for a, b in PAIRS:
             lo, hi = boot_diff(v[k][a], v[k][b])
+            diffs.append(dict(metric=k, label=name, comparison=f"{b} - {a}",
+                              diff_pts=round(100 * (np.mean(v[k][b]) - np.mean(v[k][a])), 1),
+                              ci_lo_pts=round(100 * lo, 1), ci_hi_pts=round(100 * hi, 1)))
             cells.append(f"{100 * (np.mean(v[k][b]) - np.mean(v[k][a])):+.1f} [{100 * lo:+.1f}, {100 * hi:+.1f}]")
         L.append(f"| {name} | " + " | ".join(cells) + " |")
+    with open(out / "differences.csv", "w", newline="") as f:
+        w = csv.DictWriter(f, fieldnames=list(diffs[0]))
+        w.writeheader()
+        w.writerows(diffs)
     L += ["", "## Per run", "",
           "| sampler | seed | machine | placed last 5 | AUC | placed at 300k | best eval | grasped | lifted | above goal |",
           "|---|---|---|---|---|---|---|---|---|---|"]
