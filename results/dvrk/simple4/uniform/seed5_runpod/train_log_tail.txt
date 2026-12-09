@@ -1,0 +1,40 @@
+ eval             E: 2,848                 I: 286,400               R: 240.4                 MAX_R: 4.0               S: 0.2                   T: 2:10:33            
+ train            E: 2,864                 I: 286,400               R: 153.2                 MAX_R: 4.0               S: 0.2                   T: 2:10:33            
+ train            E: 2,880                 I: 288,000               R: 177.2                 MAX_R: 4.0               S: 0.4                   T: 2:11:03            
+ train            E: 2,896                 I: 289,600               R: 184.0                 MAX_R: 4.0               S: 0.3                   T: 2:11:33            
+ eval             E: 2,896                 I: 291,200               R: 196.5                 MAX_R: 4.0               S: 0.1                   T: 2:12:18            
+ train            E: 2,912                 I: 291,200               R: 109.1                 MAX_R: 4.0               S: 0.1                   T: 2:12:18            
+ train            E: 2,928                 I: 292,800               R: 187.3                 MAX_R: 4.0               S: 0.4                   T: 2:12:48            
+ train            E: 2,944                 I: 294,400               R: 195.9                 MAX_R: 4.0               S: 0.5                   T: 2:13:18            
+ eval             E: 2,944                 I: 296,000               R: 220.0                 MAX_R: 4.0               S: 0.3                   T: 2:14:03            
+ train            E: 2,960                 I: 296,000               R: 133.1                 MAX_R: 4.0               S: 0.4                   T: 2:14:03            
+ train            E: 2,976                 I: 297,600               R: 162.6                 MAX_R: 4.0               S: 0.1                   T: 2:14:33            
+ train            E: 2,992                 I: 299,200               R: 143.3                 MAX_R: 4.0               S: 0.3                   T: 2:15:03            
+Saving agent and discriminator checkpoints (step 300000)...
+ eval             E: 2,992                 I: 300,016               R: 199.5                 MAX_R: 4.0               S: 0.1                   T: 2:15:34            
+
+Training completed successfully
+	Command being timed: "python -u demo3/train.py task=surrol-peg-transfer-simple4 obs=rgb steps=300000 buffer_size=150000 n_demos=25 demo_path=/root/Documents/demo3/demos/surrol/peg-transfer-simple4-rgb-25.pkl use_learned_reward=true eval_freq=5000 eval_episodes=32 save_freq=50000 log_in_run_dir=true seed=5 save_csv=true sampler=uniform exp_name=dvrk_simple4_uniform_seed5_runpod hydra.run.dir=/root/Documents/demo3/runs/dvrk_simple4_uniform_seed5_runpod"
+	User time (seconds): 53220.99
+	System time (seconds): 283.98
+	Percent of CPU this job got: 650%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:17:02
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 11042996
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 0
+	Minor (reclaiming a frame) page faults: 9732700
+	Voluntary context switches: 12451935
+	Involuntary context switches: 1770743
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 4592
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0
+EXIT 0

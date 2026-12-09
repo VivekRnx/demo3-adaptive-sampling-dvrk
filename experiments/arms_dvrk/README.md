@@ -222,3 +222,74 @@ One run, `followup/simple4_rgb_uniform_seed1_laptop` (seed 1, uniform, 300k), fi
 - This is the first image-input dVRK run that places. The first non-zero placed eval was at 65.6k. After 150k, placed ranged from 6% to 28% per eval (32 episodes each).
 - Placement trails above-goal by a wide margin: 88% are above the goal at the end, but 21% are placed. The final lower-and-release step is the remaining bottleneck.
 - The result is a single seed, and the scene was changed, so it is not comparable to the pre-registered arms. The uniform-vs-fixed comparison on this task is run on pods for 5 seeds each.
+
+## Simplified scene: uniform vs fixed, 5 seeds each, plus one adaptive seed (2026-12-08)
+
+This series is not pre-registered: it was added after the main arms, and after seed 1 uniform showed placement on this task (21% over its last 5 evals; the bar set for spending on pods was 10%).
+- **Task:** `surrol-peg-transfer-simple4` with image input (see the section above).
+- **Runs:** 300k steps each, all exit 0 with a 300k checkpoint.
+- **Code:** training code is identical across the series. The pod and adaptive runs are at eca6426, and uniform seed 1 is at 046b932; the two commits differ only in results and README.
+- **Data:** `results/dvrk/simple4/{uniform,fixed,adaptive}/seed<n>_{runpod,laptop}/`
+- **Metrics:** `results/dvrk/simple4/aggregate/summary.md`, from `tools/dvrk_arms_report.py` with the same metrics as the pre-registered arms.
+
+Where the runs ran:
+- uniform seed 1: laptop, 4 h 13 min.
+- uniform seeds 2–5 and fixed seeds 1–5: Runpod RTX 4090 pods, 1.5–5 h each.
+- adaptive seed 1: laptop, 5 h 09 min.
+
+Per-sampler mean [95% bootstrap CI over seeds]:
+
+| metric | uniform (5 seeds) | fixed (5 seeds) | fixed − uniform | adaptive (1 seed) |
+|---|---|---|---|---|
+| placed, mean of last 5 evals | 23.0% [18.1, 28.5] | 29.6% [26.2, 32.0] | +6.6 pts [+0.6, +12.0] | 26.9% |
+| placed, AUC 0–300k | 12.3% [10.9, 14.0] | 12.9% [12.2, 13.5] | +0.6 pts [−1.1, +2.2] | |
+| placed, single eval at 300k | 16.2% [13.1, 20.6] | 30.6% [20.6, 38.1] | +14.4 pts [+3.8, +22.5] | 25.0% |
+| best single eval | 40.6% | 42.5% | +1.9 pts [−7.5, +10.6] | |
+| grasped / lifted / above goal, last 5 evals | 98.8 / 95.7 / 89.5% | 99.6 / 97.5 / 92.0% | | 98.1 / 94.4 / 85.6% |
+
+Last-5-eval placed rate per seed:
+- uniform: 20.6, 17.5, 28.1, 31.2, 17.5%
+- fixed: 30.0, 31.9, 30.0, 23.1, 33.1%
+
+What the numbers show:
+- **Placement:** every run on this task learns to place, unlike all runs on the full scene. No run reaches 50% (steps-to-50% is "> 300k" for all 10).
+- **Bottleneck:** both samplers reach the spot above the goal in about 90% of episodes but place in 23–30%. Lowering the block onto the peg and releasing it remains the bottleneck.
+- **AUC:** the area under the learning curve, the primary pre-registered metric for the main arms, is about the same for both samplers (difference +0.6 pts, CI includes 0).
+- **End of training:** fixed is higher. The last-5-eval CI for the difference just excludes 0 at +0.6 pts.
+- **Statistical caveat:**
+  - This is 5 seeds per sampler with bootstrap CIs, on a series that was not pre-registered.
+  - Several metrics were looked at.
+  - So this is a lead to follow up, not an established difference.
+- **Single-eval metric:** the 300k single-eval number is 32 episodes per run and swings by ±15 pts between neighbouring evals, so it is the least reliable row.
+- **Adaptive:** one seed, so it can only be placed in the range of the other two samplers, not compared with them.
+
+### Adaptive sampler, 5 seeds (2026-12-08)
+
+Adaptive seeds 2–5 were added to the simplified-scene series.
+- **Where they ran:** seeds 2–4 on Runpod RTX 4090 pods, seed 5 on the laptop. All four used code at f1c702f, which has the same training code as the rest of the series.
+- **Report:** all three samplers are compared in `results/dvrk/simple4/aggregate/summary.md`, from `tools/dvrk_simple4_report.py`. It replaces the 2-sampler summary; uniform and fixed means are unchanged, and some of their CI ends move by 0.1–0.6 pts because the bootstrap draws in a different order.
+- **Laptop sleep:** the laptop suspended for 3 minutes during adaptive seed 5 (lid closed; `systemd-inhibit` was overridden). The run continued and exited 0.
+
+Mean over 5 seeds [95% bootstrap CI]:
+
+| metric | uniform | fixed | adaptive |
+|---|---|---|---|
+| placed, mean of last 5 evals | 23.0% [18.1, 27.9] | 29.6% [26.2, 32.1] | 27.6% [23.4, 34.0] |
+| placed, AUC 0–300k | 12.3% [10.9, 14.0] | 12.9% [12.1, 13.5] | 13.2% [11.8, 14.5] |
+| above goal, last 5 evals | 89.5% | 92.0% | 87.0% |
+
+Last-5-eval placed rate per adaptive seed: 26.9, 40.0, 22.5, 23.1, 25.6%.
+
+Differences in placed rate over the last 5 evals, with 95% CIs:
+
+| comparison | difference | 95% CI |
+|---|---|---|
+| fixed − uniform | +6.6 pts | [+0.6, +12.2] |
+| adaptive − uniform | +4.6 pts | [−2.4, +12.4] |
+| adaptive − fixed | −2.0 pts | [−7.5, +5.0] |
+
+What the numbers show:
+- **AUC:** the area under the learning curve is about the same for all three samplers, at 12–13%. Every pairwise CI includes 0.
+- **Last 5 evals:** both stage-aware samplers end higher than uniform on placing. The CI excludes 0 only for fixed − uniform, and only just. Adaptive and fixed are within noise of each other.
+- **Above goal:** adaptive reaches the spot above the goal slightly less often than fixed (−5.0 pts, CI [−6.5, −3.4]) while placing about as often. A reading consistent with this, but not tested, is that its extra weight on the release stage converts more above-goal episodes into placements.
+- **Caveats:** this series is not pre-registered, it has 5 seeds per sampler, and several metrics were examined. These are leads, not established differences.
