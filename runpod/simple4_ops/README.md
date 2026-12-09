@@ -12,3 +12,8 @@ They were run from `~/Documents/demo3/runs/simple4_ops/` (paths inside point the
 
 Command used: `bash deploy.sh 1:fixed 2:uniform 2:fixed 3:uniform 3:fixed 4:uniform 4:fixed 5:uniform 5:fixed`
 (uniform seed 1 ran on the laptop via `scripts/launch_dvrk.sh`).
+
+Adaptive seeds 2–4 (2026-12-08) used `bash deploy.sh 2:adaptive 3:adaptive 4:adaptive`, with a self-stop added
+to `provision_pod.sh`: 45 min after a pod's run ends, the pod stops itself (`runpodctl pod stop`, using the pod's
+own id and pod-scoped key read from its environment), so a laptop that is off cannot leave it billing for the GPU.
+The harvester normally copies and terminates the pod before then.

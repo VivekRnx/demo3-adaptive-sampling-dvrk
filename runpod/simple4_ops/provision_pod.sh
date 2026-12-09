@@ -38,6 +38,10 @@ $SSH 'git clone -q -b dvrk /workspace/dvrk.bundle /workspace/demo3/dvrk && bash 
 grep -q "58/58 checks passed" $OPS/$NAME.setup && grep -q "GL_RENDERER=NVIDIA" $OPS/$NAME.setup \
   || CODE=3 fail "SETUP CHECK FAILED: $(tr '\n' ' ' < $OPS/$NAME.setup)"
 log "setup ok; starting $RUN"
-timeout 60 $SSH "cd /workspace/demo3/dvrk && TASK=surrol-peg-transfer-simple4 PREFIX=dvrk_simple4 SEEDS=$SEED SAMPLERS=$S LABEL=runpod STALL_MIN=20 setsid nohup bash scripts/dvrk_queue.sh > /workspace/demo3/runs/queue.log 2>&1 < /dev/null &"
+# self-stop: 45 min after the queue ends (harvester polls every 10 min and terminates clean pods first),
+# the pod stops itself so a powered-off laptop cannot leave it billing for the GPU. Pod env (pod id + pod key)
+# is read from PID 1 because ssh sessions do not inherit it.
+$SSH 'tr "\0" "\n" < /proc/1/environ | grep -E "^RUNPOD_(POD_ID|API_KEY)=" | sed "s/^/export /" > /workspace/podenv.sh; . /workspace/podenv.sh; command -v runpodctl > /dev/null && [ -n "$RUNPOD_POD_ID" ] && [ -n "$RUNPOD_API_KEY" ] && echo SELFSTOP_OK' | grep -q SELFSTOP_OK && log "self-stop available" || log "WARNING: self-stop unavailable (runpodctl or pod env missing); harvester only"
+timeout 60 $SSH "cd /workspace/demo3/dvrk && setsid nohup bash -c 'TASK=surrol-peg-transfer-simple4 PREFIX=dvrk_simple4 SEEDS=$SEED SAMPLERS=$S LABEL=runpod STALL_MIN=20 bash scripts/dvrk_queue.sh > /workspace/demo3/runs/queue.log 2>&1; echo QUEUE_DONE >> /workspace/demo3/runs/queue.log; sleep 2700; . /workspace/podenv.sh; runpodctl pod stop \$RUNPOD_POD_ID >> /workspace/selfstop.log 2>&1 || runpodctl stop pod \$RUNPOD_POD_ID >> /workspace/selfstop.log 2>&1' > /dev/null 2>&1 < /dev/null &"
 for i in $(seq 1 40); do $SSH "grep -aq BC_L /workspace/demo3/runs/$RUN/train.log" 2>/dev/null && { log "RUNNING $RUN"; exit 0; }; sleep 30; done
 log "NO BC_L after 20 min; check /workspace/demo3/runs/queue.log"
