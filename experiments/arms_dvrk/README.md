@@ -293,3 +293,23 @@ What the numbers show:
 - **Last 5 evals:** both stage-aware samplers end higher than uniform on placing. The CI excludes 0 only for fixed − uniform, and only just. Adaptive and fixed are within noise of each other.
 - **Above goal:** adaptive reaches the spot above the goal slightly less often than fixed (−5.0 pts, CI [−6.5, −3.4]) while placing about as often. A reading consistent with this, but not tested, is that its extra weight on the release stage converts more above-goal episodes into placements.
 - **Caveats:** this series is not pre-registered, it has 5 seeds per sampler, and several metrics were examined. These are leads, not established differences.
+
+### Floor arm, 5 seeds (2026-12-09)
+
+The final arm-3 design (`sampler=adaptive` with `stage_sampler.success_share=floor`, from `c2513f0`) was run on the same simplified-scene task.
+- **Overrides:** `stage_sampler.success_share=floor stage_sampler.lam=0 stage_sampler.floor_max=80 stage_sampler.floor_min=26`, started with `ARM=floor EXTRA="..."` in `scripts/dvrk_queue.sh` (`5c10c6a`).
+- **Where they ran:** seeds 1–5 on Runpod RTX 4090 pods, 300k steps each, all exit 0.
+- **Data:** `results/dvrk/simple4/floor/seed<n>_runpod/`. **Report:** the floor section of `results/dvrk/simple4/aggregate/summary.md`, from `tools/dvrk_simple4_report.py`. It is computed after the three-sampler tables, so those numbers are unchanged.
+
+| metric | floor | floor − uniform | floor − fixed | floor − adaptive |
+|---|---|---|---|---|
+| placed, mean of last 5 evals | 24.6% [20.6, 27.8] | +1.6 [−4.9, +7.5] | −5.0 [−9.9, −0.3] | −3.0 [−10.3, +2.9] |
+| placed, AUC 0–300k | 12.5% [10.7, 14.0] | +0.2 [−2.0, +2.3] | −0.4 [−2.1, +1.3] | −0.7 [−2.8, +1.3] |
+| above goal, last 5 evals | 88.9% [86.2, 91.0] | −0.6 [−4.2, +2.8] | −3.1 [−6.0, −0.6] | +1.9 [−1.0, +4.3] |
+
+Last-5-eval placed rate per floor seed: 16.9, 23.8, 27.5, 28.7, 26.2%.
+
+What the numbers show:
+- **AUC:** floor sits with the other three samplers at 12–13%. Every CI includes 0.
+- **Last 5 evals:** floor places about as often as uniform and adaptive. It is 5.0 pts below fixed, with a CI that only just excludes 0.
+- **Caveats:** as for the rest of this series, it is not pre-registered, has 5 seeds, and several metrics were examined.

@@ -2,11 +2,16 @@
 Uniform vs fixed vs adaptive on the simplified dVRK scene (surrol-peg-transfer-simple4, image input).
 
   python tools/dvrk_simple4_report.py RUNS_DIR OUT_DIR
+  python tools/dvrk_simple4_report.py results/dvrk/simple4 results/dvrk/simple4/aggregate   # from the repo copy
 
 Same metrics, bootstrap and seed (rng 0) as tools/dvrk_arms_report.py, whose functions it reuses; this
 script only adds the third sampler, the simple4 run names and the 4-stage labels
 (stage 1 grasped, 2 lifted, 3 above the goal peg, success = placed). Not pre-registered. No significance claims.
 Writes OUT_DIR/arm_metrics.csv, OUT_DIR/differences.csv and OUT_DIR/summary.md.
+
+The floor arm (sampler=adaptive, stage_sampler.success_share=floor, the final arm-3 design) is reported in its own
+section after the three-sampler tables. It is computed after them, so the shared bootstrap rng draws the
+uniform / fixed / adaptive numbers in the same order as before and those numbers are unchanged.
 """
 import csv
 import sys
@@ -24,9 +29,13 @@ METRICS = [("last5_success", "placed, mean of last 5 evals"), ("auc", "placed, A
            ("last5_stage1", "grasped, last 5 evals"), ("last5_stage2", "lifted, last 5 evals"),
            ("last5_stage3", "above goal, last 5 evals")]
 PAIRS = (("uniform", "fixed"), ("uniform", "adaptive"), ("fixed", "adaptive"))
+FLOOR = "floor"  # all five seeds on Runpod
 
 
 def run_dir(runs, arm, s):
+    tidy = runs / arm / f"seed{s}_{'laptop' if (arm, s) in LAPTOP else 'runpod'}"  # results/dvrk/simple4 layout
+    if tidy.is_dir():
+        return tidy
     if (arm, s) in LAPTOP:
         return runs / f"dvrk_simple4_rgb_{arm}_seed{s}_vivek"
     return runs / f"dvrk_simple4_{arm}_seed{s}_runpod"
@@ -85,8 +94,42 @@ def main():
             L.append(f"| {a} | {s} | {'laptop' if (a, s) in LAPTOP else 'runpod'} | {100 * m['last5_success']:.1f}% | "
                      f"{100 * m['auc']:.1f}% | {100 * m['success_300k']:.1f}% | {100 * m['max_eval_success']:.1f}% | "
                      f"{100 * m['last5_stage1']:.0f}% | {100 * m['last5_stage2']:.0f}% | {100 * m['last5_stage3']:.0f}% |")
+    fdirs = [run_dir(runs, FLOOR, s) for s in SEEDS]
+    if all((d / "eval.csv").is_file() for d in fdirs):
+        L += floor_section(table, {s: metrics(d / "eval.csv") for s, d in zip(SEEDS, fdirs)}, keys, out)
     (out / "summary.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))
+
+
+def floor_section(table, fl, keys, out):
+    """Floor arm vs the three samplers above; appends its per-seed rows to arm_metrics.csv."""
+    with open(out / "arm_metrics.csv", "a", newline="") as f:
+        w = csv.writer(f)
+        for s in SEEDS:
+            w.writerow([FLOOR, s, "runpod"] + [fl[s][k] for k in keys])
+    L = ["", "## Floor arm (`sampler=adaptive`, `stage_sampler.success_share=floor`)", "",
+         "Final arm-3 design, 5 seeds on Runpod, same task, demos and metrics. Overrides: "
+         "`stage_sampler.success_share=floor stage_sampler.lam=0 stage_sampler.floor_max=80 stage_sampler.floor_min=26`.",
+         "Computed after the tables above, so their numbers are unchanged.", "",
+         f"- floor: {sum(np.isnan(fl[s]['steps_to_50']) for s in SEEDS)} of 5 runs never reach 50% by 300k.", "",
+         "| metric | floor | floor - uniform | floor - fixed | floor - adaptive |", "|---|---|---|---|---|"]
+    for k, name in METRICS:
+        x = [fl[s][k] for s in SEEDS]
+        lo, hi = boot(x)
+        cells = [f"{100 * np.mean(x):.1f}% [{100 * lo:.1f}, {100 * hi:.1f}]"]
+        for a in ARMS:
+            y = [table[(a, s)][k] for s in SEEDS]
+            dlo, dhi = boot_diff(y, x)
+            cells.append(f"{100 * (np.mean(x) - np.mean(y)):+.1f} [{100 * dlo:+.1f}, {100 * dhi:+.1f}]")
+        L.append(f"| {name} | " + " | ".join(cells) + " |")
+    L += ["", "| seed | placed last 5 | AUC | placed at 300k | best eval | grasped | lifted | above goal |",
+          "|---|---|---|---|---|---|---|---|"]
+    for s in SEEDS:
+        m = fl[s]
+        L.append(f"| {s} | {100 * m['last5_success']:.1f}% | {100 * m['auc']:.1f}% | {100 * m['success_300k']:.1f}% | "
+                 f"{100 * m['max_eval_success']:.1f}% | {100 * m['last5_stage1']:.0f}% | "
+                 f"{100 * m['last5_stage2']:.0f}% | {100 * m['last5_stage3']:.0f}% |")
+    return L
 
 
 if __name__ == "__main__":

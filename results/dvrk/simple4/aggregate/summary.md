@@ -54,3 +54,28 @@ Stages: grasped, lifted, above the goal peg; placed = success.
 | adaptive | 3 | runpod | 22.5% | 12.2% | 21.9% | 46.9% | 99% | 94% | 88% |
 | adaptive | 4 | runpod | 23.1% | 11.0% | 15.6% | 34.4% | 99% | 96% | 89% |
 | adaptive | 5 | laptop | 25.6% | 15.4% | 18.8% | 50.0% | 100% | 99% | 86% |
+
+## Floor arm (`sampler=adaptive`, `stage_sampler.success_share=floor`)
+
+Final arm-3 design, 5 seeds on Runpod, same task, demos and metrics. Overrides: `stage_sampler.success_share=floor stage_sampler.lam=0 stage_sampler.floor_max=80 stage_sampler.floor_min=26`.
+Computed after the tables above, so their numbers are unchanged.
+
+- floor: 5 of 5 runs never reach 50% by 300k.
+
+| metric | floor | floor - uniform | floor - fixed | floor - adaptive |
+|---|---|---|---|---|
+| placed, mean of last 5 evals | 24.6% [20.6, 27.8] | +1.6 [-4.9, +7.5] | -5.0 [-9.9, -0.3] | -3.0 [-10.3, +2.9] |
+| placed, AUC 0-300k | 12.5% [10.7, 14.0] | +0.2 [-2.0, +2.3] | -0.4 [-2.1, +1.3] | -0.7 [-2.8, +1.3] |
+| placed, single eval at 300k | 26.2% [23.8, 28.7] | +10.0 [+4.4, +14.4] | -4.4 [-12.5, +5.6] | +1.3 [-8.8, +8.8] |
+| placed, best single eval | 39.4% [34.4, 44.4] | -1.3 [-10.6, +8.1] | -3.1 [-9.4, +3.1] | -5.0 [-12.5, +2.5] |
+| grasped, last 5 evals | 99.1% [98.4, 99.9] | +0.4 [-0.6, +1.4] | -0.5 [-1.4, +0.3] | -0.1 [-1.1, +0.9] |
+| lifted, last 5 evals | 94.9% [92.9, 96.9] | -0.9 [-3.1, +1.4] | -2.6 [-5.0, -0.1] | -0.9 [-3.5, +1.8] |
+| above goal, last 5 evals | 88.9% [86.2, 91.0] | -0.6 [-4.2, +2.8] | -3.1 [-6.0, -0.6] | +1.9 [-1.0, +4.3] |
+
+| seed | placed last 5 | AUC | placed at 300k | best eval | grasped | lifted | above goal |
+|---|---|---|---|---|---|---|---|
+| 1 | 16.9% | 13.2% | 28.1% | 40.6% | 98% | 92% | 84% |
+| 2 | 23.8% | 9.6% | 21.9% | 31.2% | 100% | 98% | 90% |
+| 3 | 27.5% | 11.5% | 25.0% | 34.4% | 98% | 92% | 88% |
+| 4 | 28.7% | 13.1% | 25.0% | 46.9% | 99% | 96% | 92% |
+| 5 | 26.2% | 15.1% | 31.2% | 43.8% | 100% | 96% | 91% |
