@@ -1,10 +1,14 @@
 # Stage-Aware Demo Sampling for DEMO³ on a Simulated da Vinci Surgical Robot (dVRK)
 
-**Vivek Reddy** · demonstration-augmented RL · surgical robotics · world models
 
 This repository brings [DEMO³](https://adrialopezescoriza.github.io/demo3/) (ICML 2025), a demonstration-augmented, world-model-based RL method for multi-stage manipulation, to **surgical robotics**. It runs on **Peg Transfer with a simulated da Vinci Research Kit (dVRK) arm** in [SurRoL](https://github.com/med-air/SurRoL) (PyBullet). On that task it tests whether **stage-aware replay sampling** (reweighting which demonstration stages the learner replays) speeds up learning.
 
 The repo holds the full pipeline: environment integration, demonstration generation, training, the sampler arms, cloud GPU orchestration, 37 dVRK training runs (most 300k steps), analysis tools and the write-ups.
+
+<p align="center">
+  <img src="assets/dvrk/peg_transfer.gif" width="85%"><br>
+  <em>The task: a simulated da Vinci PSM picks the red block off its start peg and places it on the green goal peg (<code>surrol-peg-transfer-simple4</code>). The right panel shows the 128 px image the agent sees and the DEMO³ stage label at each step. The arm here is SurRoL's scripted expert, which recorded the 25 demonstrations. <a href="assets/dvrk/peg_transfer.mp4">MP4 video</a> · made with <a href="tools/record_dvrk_video.py"><code>tools/record_dvrk_video.py</code></a></em>
+</p>
 
 <p align="center">
   <img src="results/dvrk/figures/simple4_curves.png" width="95%"><br>
@@ -91,7 +95,7 @@ Sampler code: [demo3/storage/stage_sampler.py](demo3/storage/stage_sampler.py) �
 |---|---|
 | **SurRoL task for DEMO³** | [demo3/envs/surrol.py](demo3/envs/surrol.py) (vectorized env, one PyBullet process per env) · [demo3/envs/tasks/surrol_stages.py](demo3/envs/tasks/surrol_stages.py) (stage labels, task variants, camera and scene) · `surrol:` block in [demo3/config/tdmpc2.yaml](demo3/config/tdmpc2.yaml) · registered in [demo3/envs/\_\_init\_\_.py](demo3/envs/__init__.py) |
 | **Standalone simulator backend** | [surrol_backend/peg_transfer.py](surrol_backend/peg_transfer.py) (Gymnasium interface and scripted oracle) · [surrol_backend/smoke.py](surrol_backend/smoke.py) |
-| **Demonstrations** | [tools/make_surrol_demos.py](tools/make_surrol_demos.py) |
+| **Demonstrations and video** | [tools/make_surrol_demos.py](tools/make_surrol_demos.py) · [tools/record_dvrk_video.py](tools/record_dvrk_video.py) (task video with stage labels and agent view; [assets/dvrk/](assets/dvrk/)) |
 | **Launch and queueing** | [scripts/launch_dvrk.sh](scripts/launch_dvrk.sh) · [scripts/dvrk_queue.sh](scripts/dvrk_queue.sh) (stall detection, sampler, arm and seed queues) · [scripts/smoke_sampler_dvrk.sh](scripts/smoke_sampler_dvrk.sh) |
 | **Cloud GPUs (Runpod)** | [runpod/](runpod/) (pinned envs, setup, launch) · [runpod/simple4_ops/](runpod/simple4_ops/) (deploy, provision with pod self-stop, harvest) |
 | **Tests** | [tests/test_surrol_peg_transfer.py](tests/test_surrol_peg_transfer.py) (demo labels, sampler checks on dVRK demos, vectorized env, demo replay) |
@@ -126,6 +130,9 @@ SEED=1 SAMPLER=fixed TASK=surrol-peg-transfer-simple4 bash scripts/launch_dvrk.s
 
 # 5. Inspect a checkpoint
 python tools/inspect_surrol_rollouts.py --run ~/Documents/demo3/runs/dvrk_simple4_fixed_seed1 --episodes 8 --video
+
+# Record the task video (scripted expert, no GPU or checkpoint needed): writes assets/dvrk/peg_transfer.{mp4,gif}
+python tools/record_dvrk_video.py
 ```
 
 `launch_dvrk.sh` reads demos from `~/Documents/demo3/demos/surrol/`. Put them there or edit `DEMOS` in the script. To regenerate the reports from the checked-in results:
