@@ -3,6 +3,7 @@
 # simple4 run dvrk_simple4_<sampler>_seed<seed>_runpod. Appends "<pod> <id> <ip> <port> <run>" to pods.txt.
 # (Adapted from the 2026-12-06 arms provisioning script; task surrol-peg-transfer-simple4.)
 set -uo pipefail
+BR=${BR:-main}  # branch inside the bundle (set by deploy.sh; the 2026-12 runs used dvrk)
 SEED=$1; S=$2; NAME=simple4-${S:0:1}${SEED}; RUN=dvrk_simple4_${S}_seed${SEED}_runpod
 OPS=$HOME/Documents/demo3/runs/simple4_ops
 R=$HOME/.local/bin/runpodctl
@@ -34,7 +35,7 @@ scp -q -i $K -o IdentitiesOnly=yes -P $PORT $D/peg-transfer-{rgb,state}-25.pkl $
     $D/peg-transfer4g-rgb-25.pkl $D/peg-transfer-simple4-rgb-25.pkl root@$IP:/workspace/demo3/demos/surrol/ \
   || fail "COPY FAILED"
 log "copied; running setup"
-$SSH 'git clone -q -b dvrk /workspace/dvrk.bundle /workspace/demo3/dvrk && bash /workspace/demo3/dvrk/runpod/setup.sh dvrk > /workspace/setup.log 2>&1; grep -aE "GL_RENDERER|RENDER_OK|checks passed|True NVIDIA" /workspace/setup.log' > $OPS/$NAME.setup 2>&1
+$SSH 'git clone -q -b '$BR' /workspace/dvrk.bundle /workspace/demo3/dvrk && bash /workspace/demo3/dvrk/runpod/setup.sh dvrk > /workspace/setup.log 2>&1; grep -aE "GL_RENDERER|RENDER_OK|checks passed|True NVIDIA" /workspace/setup.log' > $OPS/$NAME.setup 2>&1
 grep -q "58/58 checks passed" $OPS/$NAME.setup && grep -q "GL_RENDERER=NVIDIA" $OPS/$NAME.setup \
   || CODE=3 fail "SETUP CHECK FAILED: $(tr '\n' ' ' < $OPS/$NAME.setup)"
 log "setup ok; starting $RUN"

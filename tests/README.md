@@ -1,6 +1,6 @@
 # Sampler tests (CPU only)
 
-Run from the worktree root with the `demo3` conda env. Nothing touches the GPU.
+Run from the repo root with the `demo3` conda env. Nothing touches the GPU.
 
 ```bash
 CUDA_VISIBLE_DEVICES="" python tests/test_stage_sampler.py      # 39 checks, ~10 min

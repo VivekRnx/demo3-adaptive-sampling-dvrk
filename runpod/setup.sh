@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Set up a Runpod GPU pod for DEMO3 runs. Run once per pod, as root, from the repo checkout:
 #   bash runpod/setup.sh maniskill     # env demo3       (ms-stack-cube-semi, sampler arms 1-3)
-#   bash runpod/setup.sh dvrk          # env demo3-dvrk  (surrol-peg-transfer-semi; needs branch dvrk)
+#   bash runpod/setup.sh dvrk          # env demo3-dvrk  (surrol-peg-transfer-*; dVRK code is on main)
 # Expects the repo at /workspace/demo3/repo (or /workspace/demo3/dvrk for dvrk) and the demo
 # pickle uploaded to /workspace/demo3/demos/... (see runpod/README.md). Code, demos and runs live
 # on the /workspace volume (~/Documents/demo3 -> /workspace/demo3). The conda envs go on the
@@ -21,7 +21,7 @@ case $TASK in
              DEMO_MD5=9d2bc201b109bfb856bbd6cac1f4d81c ;;
   dvrk)      ENV=demo3-dvrk; DEMO=$W/demo3/demos/surrol/peg-transfer-rgb-25.pkl
              DEMO_MD5=47c8959d49288e612a7ab5abb0fabfbf
-             [ -f "$REPO/demo3/envs/surrol.py" ] || { echo "dvrk needs branch dvrk checked out"; exit 1; } ;;
+             [ -f "$REPO/demo3/envs/surrol.py" ] || { echo "dvrk needs demo3/envs/surrol.py (check out main)"; exit 1; } ;;
   *) echo "task must be maniskill or dvrk"; exit 1 ;;
 esac
 say() { echo; echo "== $*"; }

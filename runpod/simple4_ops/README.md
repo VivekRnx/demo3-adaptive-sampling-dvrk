@@ -1,9 +1,10 @@
 # Pod scripts for the simple4 series (2026-12-07/08)
 
 Copies of the scripts that ran the `surrol-peg-transfer-simple4` uniform/fixed series on Runpod.
-They were run from `~/Documents/demo3/runs/simple4_ops/` (paths inside point there).
+They were run from `~/Documents/demo3/runs/simple4_ops/` (paths inside point there). The only change since is the
+bundled branch: `BR` (default `main`); the original runs bundled the since-merged `dvrk` branch (`BR=dvrk`).
 
-- `deploy.sh seed:sampler ...` — bundles the `dvrk` branch, provisions one RTX 4090 pod per run for the
+- `deploy.sh seed:sampler ...` — bundles branch `$BR` (default `main`), provisions one RTX 4090 pod per run for the
   first 8 (account limit), queues the rest in `next.txt`, then starts the harvester.
 - `provision_pod.sh <seed> <sampler>` — creates the pod, copies code bundle + demos, runs `runpod/setup.sh`
   (requires 58/58 checks and NVIDIA GL), starts `scripts/dvrk_queue.sh`. Terminates the pod on any failure.

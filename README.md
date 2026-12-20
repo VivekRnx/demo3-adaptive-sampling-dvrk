@@ -162,4 +162,4 @@ python tools/dvrk_simple4_report.py results/dvrk/simple4 results/dvrk/simple4/ag
 }
 ```
 
-License: the upstream DEMO³ code is MIT-licensed; SurRoL and other third-party code keep their own licenses.
+License: MIT, see [LICENSE](LICENSE). SurRoL and other third-party code keep their own licenses.

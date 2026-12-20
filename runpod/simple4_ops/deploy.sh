@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
-# deploy.sh <seed:sampler> ... : bundle the dvrk branch, provision one 4090 pod per run for the first 8
+# [BR=main] deploy.sh <seed:sampler> ... : bundle branch $BR (default main; the 2026-12 runs used dvrk), provision one 4090 pod per run for the first 8
 # (account limit: 8 GPUs at once), queue the rest in next.txt for the harvester to start on the first
 # pods that finish cleanly, then start the harvester. Each pod create is retried (GPU stock) for ~1 h.
 # Log: ~/Documents/demo3/runs/simple4_ops/deploy.log
 set -u
+export BR=${BR:-main}
 OPS=$HOME/Documents/demo3/runs/simple4_ops
 cd $OPS
-git -C $HOME/Documents/demo3/dvrk bundle create $OPS/dvrk.bundle dvrk 2>&1 | tail -1
-echo "[$(date '+%F %T')] deploy: $* (dvrk at $(git -C $HOME/Documents/demo3/dvrk rev-parse --short dvrk))"
+git -C $HOME/Documents/demo3/dvrk bundle create $OPS/dvrk.bundle $BR 2>&1 | tail -1
+echo "[$(date '+%F %T')] deploy: $* ($BR at $(git -C $HOME/Documents/demo3/dvrk rev-parse --short $BR))"
 n=0
 for job in "$@"; do
   seed=${job%%:*}; s=${job##*:}; n=$((n + 1))

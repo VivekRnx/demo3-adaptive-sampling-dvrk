@@ -13,6 +13,7 @@ The sampler code (`demo3/storage/stage_sampler.py`), trainer, BC pretraining, di
 
 - **Simulator:** SurRoL at `a903fa6` (med-air/SurRoL), `PegTransfer`, installed in conda env `demo3-dvrk` (a clone of `demo3` plus SurRoL, gym 0.26.2, pybullet 3.2.7 and roboticstoolbox-python 1.5.0; no existing package changed).
 - **Code:** `demo3/envs/surrol.py`, `demo3/envs/tasks/surrol_stages.py`. These are adapted from `surrol_backend/peg_transfer.py` on branch `surrol-dvrk` (`272a233`).
+- **Branches:** `exp/stage-sampler`, `surrol-dvrk` and `dvrk` named in this file have since been merged into `main`; the commit hashes still identify the exact code.
 - **Goal:** pick up the red block and place it on the goal peg (red marker). The layout and goal are randomised every episode.
 - **Episodes:** 100 steps, 5-D action (dx, dy, dz, dyaw, jaw), 16 envs in parallel (one PyBullet process each).
 - **Observations (`obs=rgb`):**

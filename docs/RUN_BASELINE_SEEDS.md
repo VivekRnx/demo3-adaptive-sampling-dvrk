@@ -1,5 +1,7 @@
 # Running DEMO³ baseline seeds (instructions for Claude Code)
 
+> **Historical note:** this is the run guide as used in 2026-12. The branches it names (`repro/demo3-fixes`, `exp/stage-sampler`, `results/vivek`) have since been merged into `main`; the commit hashes still identify the exact code. Results are in `results/`.
+
 You are helping run one **baseline seed** of a class project experiment on this machine. Read this whole file before doing anything. Follow it exactly. **If anything here doesn't work on this machine, stop and report. Don't improvise around it.**
 
 > Placeholders like `<<FILL: ...>>` must all have been filled in by the project owner before you use this file. If you still see any, or a `<PASTE ...>` marker (such as the demo link in §6), stop and tell the user.

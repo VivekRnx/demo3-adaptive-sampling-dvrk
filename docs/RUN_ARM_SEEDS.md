@@ -1,5 +1,7 @@
 # Running sampler-arm seeds (instructions for Claude Code)
 
+> **Historical note:** this is the run guide as used in 2026-12. The branches it names (`repro/demo3-fixes`, `exp/stage-sampler`, `results/vivek`) have since been merged into `main`; the commit hashes still identify the exact code. Results are in `results/`.
+
 You are helping run one **sampler-arm seed** of a class project on this machine. This file is a follow-up to `docs/RUN_BASELINE_SEEDS.md`, which this machine already used for baseline seeds 2 and 4. Read this whole file, and that one, before doing anything.
 
 **Every rule in `RUN_BASELINE_SEEDS.md` still applies**, except where this file says otherwise:

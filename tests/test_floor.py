@@ -1,5 +1,5 @@
 """CPU tests for sampler=adaptive with stage_sampler.success_share=floor (arm 3, final design).
-Usage (from the worktree root):
+Usage (from the repo root):
     CUDA_VISIBLE_DEVICES="" python tests/test_floor.py
 """
 import os

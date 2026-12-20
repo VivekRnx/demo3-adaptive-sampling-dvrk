@@ -1,4 +1,4 @@
-"""CPU tests for storage/stage_sampler.py.  Usage (from the worktree root):
+"""CPU tests for storage/stage_sampler.py.  Usage (from the repo root):
     CUDA_VISIBLE_DEVICES="" python tests/test_stage_sampler.py
 """
 import os

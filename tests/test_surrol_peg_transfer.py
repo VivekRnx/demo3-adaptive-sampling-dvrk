@@ -1,6 +1,6 @@
 """CPU tests for the SurRoL dVRK Peg Transfer task (envs/surrol.py, envs/tasks/surrol_stages.py)
 and for storage/stage_sampler.py on its demos. Needs SurRoL installed (conda env demo3-dvrk).
-Usage (from the worktree root):
+Usage (from the repo root):
     CUDA_VISIBLE_DEVICES="" python tests/test_surrol_peg_transfer.py
 
 1. Demo stage labels: every demo goes 0 -> 1 -> 2 -> 3 one step at a time, ends in success,

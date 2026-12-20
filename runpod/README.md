@@ -4,8 +4,8 @@ This lets anyone on the project run the same training jobs on rented Runpod GPUs
 
 | Task | Conda env | Branch to check out | Demo file |
 |---|---|---|---|
-| `maniskill`: `ms-stack-cube-semi` (the sampler arms; arm 3 adaptive) | `demo3` | `exp/stage-sampler` (or `main` for plain DEMO3) | `authors-teacher/stack-cube-rgb-25.pkl` (md5 `9d2bc201…`) |
-| `dvrk`: `surrol-peg-transfer-semi` (simulated dVRK Peg Transfer) | `demo3-dvrk` | `dvrk` | `surrol/peg-transfer-rgb-25.pkl` (md5 `47c8959d…`) |
+| `maniskill`: `ms-stack-cube-semi` (the sampler arms; arm 3 adaptive) | `demo3` | `main` | `authors-teacher/stack-cube-rgb-25.pkl` (md5 `9d2bc201…`) |
+| `dvrk`: `surrol-peg-transfer-semi` (simulated dVRK Peg Transfer) | `demo3-dvrk` | `main` | `surrol/peg-transfer-rgb-25.pkl` (md5 `47c8959d…`) |
 
 The envs are pinned to the exact pip versions of the laptops that produced the existing results (`requirements-demo3*.txt`, Python 3.10, PyTorch 2.14.1 + CUDA 13.0). The training code and command don't change. Only the wrapper does: no `systemd-inhibit`, because a pod never sleeps.
 
@@ -30,7 +30,7 @@ The envs are pinned to the exact pip versions of the laptops that produced the e
 ## 2. Copy the code and demos (from your laptop; the repo is private, so no token goes on the pod)
 
 ```bash
-P=<port>; H=root@<pod-ip>; BR=exp/stage-sampler        # or dvrk
+P=<port>; H=root@<pod-ip>; BR=main
 git -C ~/Documents/demo3/repo bundle create /tmp/demo3.bundle $BR
 ssh -p $P $H mkdir -p /workspace/demo3/demos/authors-teacher /workspace/demo3/demos/surrol
 scp -P $P /tmp/demo3.bundle $H:/workspace/
@@ -41,7 +41,7 @@ scp -P $P ~/Documents/demo3/demos/authors-teacher/stack-cube-rgb-25.pkl $H:/work
 scp -P $P ~/Documents/demo3/demos/surrol/peg-transfer-{rgb,state}-25.pkl $H:/workspace/demo3/demos/surrol/
 ```
 
-The bundle must contain `runpod/`. Once this PR is merged into the branch, it will.
+Everything (ManiSkill, dVRK and `runpod/`) is on `main`. The original runs used the since-merged branches `exp/stage-sampler` and `dvrk`.
 
 ## 3. Set up and check (about 15 min)
 
@@ -66,7 +66,7 @@ TASK=maniskill SEED=1 SAMPLER=fixed bash runpod/launch.sh smoke_runpod 20000 pre
 tail -f ~/Documents/demo3/runs/smoke_runpod/train.log
 ```
 
-On the `dvrk` branch, use `scripts/smoke_sampler_dvrk.sh runpod` instead. It runs the full pass/fail checks.
+For dVRK, use `scripts/smoke_sampler_dvrk.sh runpod` instead. It runs the full pass/fail checks.
 
 ## 5. Real runs
 

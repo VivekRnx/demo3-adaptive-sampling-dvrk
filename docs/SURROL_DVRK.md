@@ -1,10 +1,10 @@
 # SurRoL dVRK setup
 
-Use the `surrol-dvrk` worktree for this setup. It gives you a standalone
+This setup uses `surrol_backend/` (now on `main`). It gives you a standalone
 simulator interface for Peg Transfer with a simulated dVRK arm. It requires
 Python 3.10 and runs without dVRK hardware.
 
-From the worktree root, recreate the isolated environment with:
+From the repo root, recreate the isolated environment with:
 
 ```bash
 git clone --branch main https://github.com/med-air/SurRoL.git .surrol/upstream
@@ -49,9 +49,9 @@ trainer's batched tensors and reset/step conventions, then generate matching
 Peg Transfer demonstrations using the oracle. This setup provides the simulator
 side of that work.
 
-## DEMO³ integration (branch `dvrk`)
+## DEMO³ integration
 
-The trainer integration is done on branch `dvrk`. Task `surrol-peg-transfer-semi`
+The trainer integration is on `main` (developed on a `dvrk` branch, since merged). Task `surrol-peg-transfer-semi`
 (`demo3/envs/surrol.py`, `demo3/envs/tasks/surrol_stages.py`) runs SurRoL inside DEMO³'s
 conda env `demo3-dvrk` (a clone of `demo3` with SurRoL installed), not this venv.
 
